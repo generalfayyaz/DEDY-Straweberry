@@ -101,6 +101,7 @@ globalThis.tailwind.config = {
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="../../assets/stock-ledger.js"></script>
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -217,7 +218,7 @@ globalThis.tailwind.config = {
             <div>
               <p data-design-text-token="label-lg" class="font-label text-label-lg">Peringatan Stok Menipis</p>
               <p data-design-text-token="body-sm" class="font-body text-body-sm mt-gutter-xs">
-                Stok stroberi di bawah 20 kg (<span id="warning-stock-kg" class="font-semibold tabular-nums">15 kg</span>). Segera catat hasil panen terbaru dari petani mitra.
+                Stok stroberi di bawah 20 kg (<span id="warning-stock-kg" class="font-semibold tabular-nums">0,00 kg</span>). Segera catat hasil panen terbaru atau lakukan penyesuaian stok.
               </p>
             </div>
           </div>
@@ -233,7 +234,7 @@ globalThis.tailwind.config = {
               Ringkasan Operasional Hari Ini
             </h2>
             <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs text-balance">
-              Rancabali, Ciwidey • Jumat, 11 Desember 2026
+              Rancabali, Ciwidey • <span id="dashboard-business-date">Memuat tanggal WIB</span>
             </p>
           </div>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
@@ -241,10 +242,14 @@ globalThis.tailwind.config = {
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
               <span data-design-text-token="label-lg" class="font-label text-label-lg">Catat Panen</span>
             </a>
-            <a href="../farmers/index.html?action=add" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tambah Petani</span>
-            </a>
+            <button id="open-sale-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Konfirmasi Penjualan</span>
+            </button>
+            <button id="open-adjustment-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Penyesuaian Stok</span>
+            </button>
           </div>
         </section>
 
@@ -259,57 +264,91 @@ globalThis.tailwind.config = {
               </span>
             </header>
             <div>
-              <p id="metric-stok" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">45 kg</p>
+              <p id="metric-stok" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Memuat…</p>
               <div class="flex flex-wrap items-center justify-between gap-gutter-xs mt-gutter-xs">
-                <span id="metric-stok-status" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary">Stok aman</span>
-                <button id="toggle-low-stock-btn" type="button" class="text-label-sm font-label text-on-surface-muted hover:text-primary underline cursor-pointer">
-                  Uji stok &lt;20 kg
-                </button>
+                <span id="metric-stok-status" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary">Menunggu data</span>
               </div>
             </div>
           </article>
 
-          <!-- Card 2: Panen Hari Ini -->
+          <!-- Card 2: Total Panen -->
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
             <header class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Panen Hari Ini</h3>
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Total Panen</h3>
               <span class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">scale</span>
               </span>
             </header>
             <div>
-              <p id="metric-panen" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">28 kg</p>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Dari 4 setoran petani</p>
+              <p id="metric-panen" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Memuat…</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Total hasil panen tercatat</p>
             </div>
           </article>
 
           <!-- Card 3: Pembayaran Petani -->
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
             <header class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Pembayaran Petani</h3>
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Jumlah Terjual</h3>
               <span class="w-9 h-9 rounded-md bg-surface-subtle text-on-surface flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
               </span>
             </header>
             <div>
-              <p id="metric-pembayaran" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Rp980.000</p>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Harga beli Rp35.000/kg</p>
+              <p id="metric-terjual" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Memuat…</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Serah terima dikonfirmasi</p>
             </div>
           </article>
 
           <!-- Card 4: Jumlah Petani -->
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
             <header class="flex items-center justify-between gap-gutter-sm">
-              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Jumlah Petani</h3>
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Penyesuaian Stok</h3>
               <span class="w-9 h-9 rounded-md bg-surface-subtle text-on-surface flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
               </span>
             </header>
             <div>
-              <p id="metric-petani" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">12 orang</p>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Petani mitra aktif</p>
+              <p id="metric-penyesuaian" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Memuat…</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Masuk dan keluar tercatat</p>
             </div>
           </article>
+        </section>
+
+        <div id="prototype-data-note" role="status" class="flex items-start gap-gutter-md p-gutter-md rounded-lg border border-outline bg-surface-subtle text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">info</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm">
+            Data stok saat ini berasal dari penyimpanan prototipe browser. Supabase belum terhubung, sehingga data ini belum berlaku sebagai catatan produksi dan belum memiliki integrasi akun Bu Tuti/Pak Dedi.
+          </p>
+        </div>
+
+        <!-- Recent Stock Transactions -->
+        <section class="flex flex-col gap-gutter-md" aria-labelledby="stock-transactions-heading">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 id="stock-transactions-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">
+              Mutasi Stok Terbaru
+            </h2>
+            <span id="stock-loading-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Memuat data…</span>
+          </div>
+          <div id="stock-error-state" role="alert" hidden class="p-gutter-md rounded-lg border border-error/30 bg-error-container text-on-error-container"></div>
+          <div id="stock-empty-state" hidden class="bg-surface-card border border-outline rounded-lg p-gutter-xl text-center">
+            <span class="material-symbols-outlined text-[32px] text-on-surface-muted" aria-hidden="true">inventory_2</span>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mt-gutter-sm">Belum ada mutasi stok</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Catat panen atau penyesuaian stok untuk memulai.</p>
+          </div>
+          <div id="stock-table-wrap" class="hidden md:block bg-surface-card border border-outline rounded-lg shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-outline">
+                  <th scope="col" class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface-muted">Tanggal/Waktu</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface-muted">Jenis</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-md text-on-surface-muted">Jumlah</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-md text-on-surface-muted">Saldo</span></th>
+                </tr>
+              </thead>
+              <tbody id="stock-transaction-tbody" class="divide-y divide-outline"></tbody>
+            </table>
+          </div>
+          <div id="stock-transaction-mobile" class="md:hidden flex flex-col gap-gutter-sm"></div>
         </section>
 
         <!-- Recent Harvest Activity -->
@@ -411,7 +450,49 @@ globalThis.tailwind.config = {
     </nav>
   </dialog>
 
+  <dialog id="sale-dialog" aria-labelledby="sale-dialog-title" class="w-[calc(100%-2rem)] max-w-lg rounded-lg bg-surface-card text-on-surface border border-outline p-0">
+    <form id="sale-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h2 id="sale-dialog-title" class="font-headline text-headline-sm">Konfirmasi Serah Terima Penjualan</h2>
+        <button id="close-sale-btn" type="button" aria-label="Tutup" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle">×</button>
+      </header>
+      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Jumlah penjualan (kg)
+        <input id="sale-quantity-input" type="number" min="0.01" step="0.01" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
+      </label>
+      <label class="flex items-start gap-gutter-sm font-body text-body-md">
+        <input id="sale-confirm-input" type="checkbox" required class="mt-1 rounded border-outline-strong">
+        <span>Serah terima fisik telah terjadi dan dikonfirmasi oleh Bu Tuti.</span>
+      </label>
+      <p id="sale-error" role="alert" hidden class="p-gutter-sm rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm"></p>
+      <button type="submit" class="min-h-12 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg">Kurangi Stok</button>
+    </form>
+  </dialog>
+
+  <dialog id="adjustment-dialog" aria-labelledby="adjustment-dialog-title" class="w-[calc(100%-2rem)] max-w-lg rounded-lg bg-surface-card text-on-surface border border-outline p-0">
+    <form id="adjustment-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h2 id="adjustment-dialog-title" class="font-headline text-headline-sm">Penyesuaian Stok</h2>
+        <button id="close-adjustment-btn" type="button" aria-label="Tutup" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle">×</button>
+      </header>
+      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Arah
+        <select id="adjustment-direction-input" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
+          <option value="in">Penambahan stok</option>
+          <option value="out">Pengurangan stok</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Jumlah (kg)
+        <input id="adjustment-quantity-input" type="number" min="0.01" step="0.01" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
+      </label>
+      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Alasan wajib
+        <input id="adjustment-reason-input" type="text" maxlength="200" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
+      </label>
+      <p id="adjustment-error" role="alert" hidden class="p-gutter-sm rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm"></p>
+      <button type="submit" class="min-h-12 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg">Simpan Penyesuaian</button>
+    </form>
+  </dialog>
+
   <script>
+    /* global DedyStockLedger */
     (function () {
       const mobileDrawer = document.getElementById('mobile-drawer');
       document.getElementById('mobile-menu-btn').addEventListener('click', function () {
@@ -421,106 +502,212 @@ globalThis.tailwind.config = {
         mobileDrawer.close();
       });
 
-      function formatRupiah(amount) {
-        return 'Rp' + Number(amount).toLocaleString('id-ID');
-      }
-
-      const defaultHarvests = [
-        { farmer: 'Asep', date: '11 Des 2026', weight: 10, total: 350000 },
-        { farmer: 'Ujang', date: '11 Des 2026', weight: 8, total: 280000 },
-        { farmer: 'Siti', date: '11 Des 2026', weight: 6, total: 210000 },
-        { farmer: 'Dedi', date: '11 Des 2026', weight: 4, total: 140000 }
-      ];
-
-      let extraHarvests = [];
-      let farmerDelta = 0;
-      try {
-        const savedHarvests = JSON.parse(localStorage.getItem('dedy_harvests') || '[]');
-        if (Array.isArray(savedHarvests)) extraHarvests = savedHarvests;
-        const savedFarmers = JSON.parse(localStorage.getItem('dedy_farmers') || 'null');
-        if (Array.isArray(savedFarmers)) {
-          farmerDelta = savedFarmers.length - 4;
-        }
-      } catch { console.warn("Unable to read saved browser data."); }
-
-      const allHarvests = extraHarvests.concat(defaultHarvests);
-      const extraWeight = extraHarvests.reduce(function (sum, item) { return sum + Number(item.weight || 0); }, 0);
-      const extraTotal = extraHarvests.reduce(function (sum, item) { return sum + Number(item.total || 0); }, 0);
-
-      let currentStock = 45 + extraWeight;
-      const todayHarvest = 28 + extraWeight;
-      const todayPayment = 980000 + extraTotal;
-      const totalFarmers = Math.max(0, 12 + farmerDelta);
-
-      document.getElementById('metric-panen').textContent = todayHarvest + ' kg';
-      document.getElementById('metric-pembayaran').textContent = formatRupiah(todayPayment);
-      document.getElementById('metric-petani').textContent = totalFarmers + ' orang';
-
       const stockEl = document.getElementById('metric-stok');
       const stockStatusEl = document.getElementById('metric-stok-status');
       const warningBanner = document.getElementById('stock-warning-banner');
       const warningKgEl = document.getElementById('warning-stock-kg');
-      const toggleLowStockBtn = document.getElementById('toggle-low-stock-btn');
+      const errorState = document.getElementById('stock-error-state');
+      const emptyState = document.getElementById('stock-empty-state');
+      const loadingLabel = document.getElementById('stock-loading-label');
+      const transactionTbody = document.getElementById('stock-transaction-tbody');
+      const transactionMobile = document.getElementById('stock-transaction-mobile');
+      const tableWrap = document.getElementById('stock-table-wrap');
 
-      let simulatingLowStock = false;
+      function typeLabel(type) {
+        if (type === 'harvest') return 'Panen';
+        if (type === 'sale') return 'Penjualan';
+        if (type === 'adjustment_in') return 'Penyesuaian masuk';
+        if (type === 'adjustment_out') return 'Penyesuaian keluar';
+        return 'Mutasi';
+      }
 
-      function renderStockState() {
-        const displayStock = simulatingLowStock ? 15 : currentStock;
-        stockEl.textContent = displayStock + ' kg';
-        if (displayStock < 20) {
-          warningKgEl.textContent = displayStock + ' kg';
-          warningBanner.hidden = false;
-          stockStatusEl.textContent = 'Stok menipis';
-          stockStatusEl.className = 'font-body text-body-sm text-warning font-medium';
-          toggleLowStockBtn.textContent = 'Kembalikan normal';
-        } else {
-          warningBanner.hidden = true;
-          stockStatusEl.textContent = 'Stok aman';
-          stockStatusEl.className = 'font-body text-body-sm text-secondary font-medium';
-          toggleLowStockBtn.textContent = 'Uji stok <20 kg';
+      document.getElementById('dashboard-business-date').textContent =
+        new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(new Date());
+
+      function renderRecentHarvests() {
+        const harvests = (() => {
+          try {
+            const saved = JSON.parse(localStorage.getItem('dedy_harvests') || '[]');
+            return Array.isArray(saved) ? saved : [];
+          } catch (error) {
+            console.warn('Unable to read saved harvest data.', error);
+            return [];
+          }
+        })();
+        const tbody = document.getElementById('recent-harvest-tbody');
+        const mobileList = document.getElementById('recent-harvest-mobile');
+        tbody.textContent = '';
+        mobileList.textContent = '';
+        if (harvests.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td colspan="4" class="px-gutter-lg py-gutter-xl text-center text-body-md text-on-surface-muted">Belum ada panen tercatat.</td>';
+          tbody.appendChild(tr);
+          mobileList.innerHTML = '<div class="bg-surface-card border border-outline rounded-lg p-gutter-md text-center text-body-sm text-on-surface-muted">Belum ada panen tercatat.</div>';
+          return;
+        }
+
+        harvests.slice(0, 6).forEach(function (item) {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-surface-subtle/50 transition-colors duration-state-change';
+          tr.innerHTML =
+            '<td class="px-gutter-lg py-gutter-md"><span class="font-body text-body-md font-medium text-on-surface"></span></td>' +
+            '<td class="px-gutter-lg py-gutter-md"><span class="font-body text-body-sm text-on-surface-muted"></span></td>' +
+            '<td class="px-gutter-lg py-gutter-md text-right tabular-nums"><span class="font-body text-body-md text-on-surface"></span></td>' +
+            '<td class="px-gutter-lg py-gutter-md text-right tabular-nums"><span class="font-body text-body-md font-semibold text-secondary"></span></td>';
+          tr.children[0].firstChild.textContent = item.farmer || '-';
+          tr.children[1].firstChild.textContent = item.date || '-';
+          tr.children[2].firstChild.textContent = DedyStockLedger.formatKg(item.weight || 0);
+          tr.children[3].firstChild.textContent = DedyStockLedger.formatRupiah(item.total || 0);
+          tbody.appendChild(tr);
+
+          const card = document.createElement('div');
+          card.className = 'bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex items-center justify-between gap-gutter-sm';
+          card.innerHTML =
+            '<div><p class="font-label text-label-lg text-on-surface"></p><p class="font-body text-body-sm text-on-surface-muted"></p></div>' +
+            '<div class="text-right tabular-nums"><p class="font-label text-label-lg text-secondary"></p><p class="font-body text-body-sm text-on-surface-muted"></p></div>';
+          card.children[0].children[0].textContent = item.farmer || '-';
+          card.children[0].children[1].textContent = item.date || '-';
+          card.children[1].children[0].textContent = DedyStockLedger.formatRupiah(item.total || 0);
+          card.children[1].children[1].textContent = DedyStockLedger.formatKg(item.weight || 0);
+          mobileList.appendChild(card);
+        });
+      }
+
+      function renderStockDashboard() {
+        loadingLabel.textContent = 'Memuat data…';
+        errorState.hidden = true;
+        try {
+          const snapshot = DedyStockLedger.getSnapshot();
+          const ledger = snapshot.ledger.slice().reverse();
+          stockEl.textContent = DedyStockLedger.formatKg(snapshot.currentStock);
+          document.getElementById('metric-panen').textContent = DedyStockLedger.formatKg(snapshot.totalHarvested);
+          document.getElementById('metric-terjual').textContent = DedyStockLedger.formatKg(snapshot.totalSold);
+          document.getElementById('metric-penyesuaian').textContent = DedyStockLedger.formatKg(snapshot.totalAdjustments);
+
+          if (snapshot.currentStock < 20) {
+            warningKgEl.textContent = DedyStockLedger.formatKg(snapshot.currentStock);
+            warningBanner.hidden = false;
+            stockStatusEl.textContent = 'Stok menipis';
+            stockStatusEl.className = 'font-body text-body-sm text-warning font-medium';
+          } else {
+            warningBanner.hidden = true;
+            stockStatusEl.textContent = snapshot.currentStock === 0 ? 'Belum ada stok tercatat' : 'Stok aman';
+            stockStatusEl.className = 'font-body text-body-sm text-secondary font-medium';
+          }
+
+          transactionTbody.textContent = '';
+          transactionMobile.textContent = '';
+          if (ledger.length === 0) {
+            emptyState.hidden = false;
+            tableWrap.hidden = true;
+            transactionMobile.hidden = true;
+          } else {
+            emptyState.hidden = true;
+            tableWrap.hidden = false;
+            transactionMobile.hidden = false;
+            ledger.forEach(function (item) {
+              const tr = document.createElement('tr');
+              tr.className = 'hover:bg-surface-subtle/50 transition-colors duration-state-change';
+              tr.innerHTML =
+                '<td class="px-gutter-lg py-gutter-md"><span class="font-body text-body-sm text-on-surface-muted"></span><p class="font-body text-body-sm text-on-surface-muted"></p></td>' +
+                '<td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface"></span><p class="font-body text-body-sm text-on-surface-muted"></p></td>' +
+                '<td class="px-gutter-lg py-gutter-md text-right tabular-nums"><span class="font-label text-label-md"></span></td>' +
+                '<td class="px-gutter-lg py-gutter-md text-right tabular-nums"><span class="font-body text-body-md font-semibold text-on-surface"></span></td>';
+              tr.children[0].firstChild.textContent = DedyStockLedger.toJakartaDateTime(item.effectiveAt);
+              tr.children[0].children[1].textContent = item.businessDate || '';
+              tr.children[1].firstChild.textContent = typeLabel(item.type);
+              tr.children[1].children[1].textContent = item.reason || '-';
+              tr.children[2].firstChild.textContent = (item.delta >= 0 ? '+' : '') + DedyStockLedger.formatKg(item.delta);
+              tr.children[2].firstChild.className = 'font-label text-label-md ' + (item.delta >= 0 ? 'text-secondary' : 'text-primary');
+              tr.children[3].firstChild.textContent = DedyStockLedger.formatKg(item.resultingBalance);
+              transactionTbody.appendChild(tr);
+
+              const card = document.createElement('div');
+              card.className = 'bg-surface-card border border-outline rounded-lg p-gutter-md flex items-start justify-between gap-gutter-md';
+              card.innerHTML =
+                '<div><p class="font-label text-label-lg text-on-surface"></p><p class="font-body text-body-sm text-on-surface-muted"></p><p class="font-body text-body-sm text-on-surface-muted"></p></div>' +
+                '<div class="text-right tabular-nums"><p class="font-label text-label-lg"></p><p class="font-body text-body-sm text-on-surface-muted"></p></div>';
+              card.children[0].children[0].textContent = typeLabel(item.type);
+              card.children[0].children[1].textContent = DedyStockLedger.toJakartaDateTime(item.effectiveAt);
+              card.children[0].children[2].textContent = item.reason || '-';
+              card.children[1].children[0].textContent = (item.delta >= 0 ? '+' : '') + DedyStockLedger.formatKg(item.delta);
+              card.children[1].children[0].className = 'font-label text-label-lg ' + (item.delta >= 0 ? 'text-secondary' : 'text-primary');
+              card.children[1].children[1].textContent = 'Saldo ' + DedyStockLedger.formatKg(item.resultingBalance);
+              transactionMobile.appendChild(card);
+            });
+          }
+          renderRecentHarvests();
+          loadingLabel.textContent = '';
+        } catch (error) {
+          loadingLabel.textContent = '';
+          stockEl.textContent = 'Tidak tersedia';
+          errorState.textContent = error.message || 'Data stok tidak dapat dimuat.';
+          errorState.hidden = false;
         }
       }
 
-      toggleLowStockBtn.addEventListener('click', function () {
-        simulatingLowStock = !simulatingLowStock;
-        renderStockState();
+      const saleDialog = document.getElementById('sale-dialog');
+      const adjustmentDialog = document.getElementById('adjustment-dialog');
+      document.getElementById('open-sale-btn').addEventListener('click', function () { saleDialog.showModal(); });
+      document.getElementById('close-sale-btn').addEventListener('click', function () { saleDialog.close(); });
+      document.getElementById('open-adjustment-btn').addEventListener('click', function () { adjustmentDialog.showModal(); });
+      document.getElementById('close-adjustment-btn').addEventListener('click', function () { adjustmentDialog.close(); });
+
+      document.getElementById('sale-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const errorEl = document.getElementById('sale-error');
+        errorEl.hidden = true;
+        try {
+          if (!document.getElementById('sale-confirm-input').checked) {
+            throw new Error('Konfirmasi serah terima Bu Tuti wajib dipilih.');
+          }
+          DedyStockLedger.recordSale({
+            quantity: Number(document.getElementById('sale-quantity-input').value),
+            confirmedBy: 'Bu Tuti',
+            effectiveAt: new Date().toISOString()
+          });
+          saleDialog.close();
+          event.target.reset();
+          renderStockDashboard();
+        } catch (error) {
+          errorEl.textContent = error.message;
+          errorEl.hidden = false;
+        }
       });
-      renderStockState();
 
-      const tbody = document.getElementById('recent-harvest-tbody');
-      const mobileList = document.getElementById('recent-harvest-mobile');
-
-      allHarvests.slice(0, 6).forEach(function (item) {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-surface-subtle/50 transition-colors duration-state-change';
-        tr.innerHTML =
-          '<td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-surface"></span></td>' +
-          '<td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"></span></td>' +
-          '<td class="px-gutter-lg py-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></span></td>' +
-          '<td class="px-gutter-lg py-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md font-semibold text-secondary"></span></td>';
-        tr.children[0].firstChild.textContent = item.farmer;
-        tr.children[1].firstChild.textContent = item.date;
-        tr.children[2].firstChild.textContent = item.weight + ' kg';
-        tr.children[3].firstChild.textContent = formatRupiah(item.total);
-        tbody.appendChild(tr);
-
-        const card = document.createElement('div');
-        card.className = 'bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex items-center justify-between gap-gutter-sm';
-        card.innerHTML =
-          '<div>' +
-            '<p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface"></p>' +
-            '<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"></p>' +
-          '</div>' +
-          '<div class="text-right tabular-nums">' +
-            '<p data-design-text-token="label-lg" class="font-label text-label-lg text-secondary"></p>' +
-            '<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"></p>' +
-          '</div>';
-        card.children[0].children[0].textContent = item.farmer;
-        card.children[0].children[1].textContent = item.date;
-        card.children[1].children[0].textContent = formatRupiah(item.total);
-        card.children[1].children[1].textContent = item.weight + ' kg';
-        mobileList.appendChild(card);
+      document.getElementById('adjustment-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const errorEl = document.getElementById('adjustment-error');
+        errorEl.hidden = true;
+        try {
+          DedyStockLedger.recordAdjustment({
+            direction: document.getElementById('adjustment-direction-input').value,
+            quantity: Number(document.getElementById('adjustment-quantity-input').value),
+            reason: document.getElementById('adjustment-reason-input').value,
+            effectiveAt: new Date().toISOString()
+          });
+          adjustmentDialog.close();
+          event.target.reset();
+          renderStockDashboard();
+        } catch (error) {
+          errorEl.textContent = error.message;
+          errorEl.hidden = false;
+        }
       });
+
+      window.addEventListener(DedyStockLedger.UPDATE_EVENT, renderStockDashboard);
+      window.addEventListener('storage', function (event) {
+        if (!event.key || event.key === DedyStockLedger.TRANSACTION_KEY || event.key === DedyStockLedger.HARVEST_KEY) {
+          renderStockDashboard();
+        }
+      });
+      renderStockDashboard();
     })();
   </script>
 

@@ -101,6 +101,7 @@ globalThis.tailwind.config = {
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="../../assets/stock-ledger.js"></script>
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -385,6 +386,7 @@ globalThis.tailwind.config = {
   </dialog>
 
   <script>
+    /* global DedyStockLedger */
     (function () {
       const mobileDrawer = document.getElementById('mobile-drawer');
       document.getElementById('mobile-menu-btn').addEventListener('click', function () { mobileDrawer.showModal(); });
@@ -501,17 +503,34 @@ globalThis.tailwind.config = {
       harvestForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const farmer = farmerInput.value.trim();
-        const weight = parseFloat(weightInput.value) || 0;
+        const weight = Math.round((parseFloat(weightInput.value) || 0) * 100) / 100;
         const price = parseFloat(priceInput.value) || 0;
         if (!farmer || weight <= 0) return;
 
         const total = Math.round(weight * price);
         try {
           const existing = JSON.parse(localStorage.getItem('dedy_harvests') || '[]');
-          const d = dateInput.value ? new Date(dateInput.value) : new Date();
+          const now = new Date();
+          const d = dateInput.value ? new Date(dateInput.value + 'T12:00:00+07:00') : now;
           const dateLabel = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-          existing.unshift({ farmer: farmer, date: dateLabel, weight: weight, total: total });
+          const harvestId = 'harvest-' + now.getTime() + '-' + Math.random().toString(36).slice(2);
+          existing.unshift({
+            id: harvestId,
+            farmer: farmer,
+            date: dateLabel,
+            businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now),
+            effectiveAt: d.toISOString(),
+            weight: weight,
+            total: total
+          });
           localStorage.setItem('dedy_harvests', JSON.stringify(existing));
+          DedyStockLedger.recordHarvest({
+            id: harvestId,
+            quantity: weight,
+            reason: 'Hasil panen',
+            effectiveAt: d.toISOString(),
+            businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now)
+          });
         } catch (error) { console.error("Unable to save harvest data:", error); savedSummaryText.textContent = "Gagal menyimpan data panen. Silakan coba lagi."; successCard.hidden = true; return; }
 
         savedSummaryText.textContent = 'Petani: ' + farmer + ' • Berat: ' + weight + ' kg • Total Pembayaran: ' + formatRupiah(total);
