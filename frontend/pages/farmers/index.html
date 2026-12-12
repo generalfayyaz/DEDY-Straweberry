@@ -1,0 +1,615 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Petani — Dedy Strobery Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'strawberry-red': '#D9253F',
+        'leaf-green': '#2E7D4F',
+        'warm-cream': '#FFF9F0',
+        'surface-white': '#FFFFFF',
+        'dark-charcoal': '#292929',
+        'muted-gray': '#737373',
+        'light-border': '#E8E1D8',
+        'primary': '#D9253F',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#BE062F',
+        'primary-container': '#FFEDEC',
+        'on-primary-container': '#680014',
+        'secondary': '#2E7D4F',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#C2FFD2',
+        'on-secondary-container': '#00391D',
+        'surface': '#FFF9F0',
+        'on-surface': '#292929',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#292929',
+        'surface-subtle': '#F6F0E7',
+        'on-surface-subtle': '#494640',
+        'on-surface-muted': '#615E57',
+        'outline': '#E8E1D8',
+        'outline-strong': '#CBC6BD',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop { background: rgba(41, 41, 41, 0.45); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (identical shell) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface-card border-r border-outline min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-18 px-gutter-lg flex items-center gap-gutter-sm border-b border-outline">
+        <span class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">nutrition</span>
+        </span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-tight">Dedy Strobery</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Manager</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigasi utama" class="flex-1 p-gutter-md flex flex-col gap-gutter-xs">
+        <a href="../dashboard/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          <span data-design-text-token="label-lg">Beranda</span>
+        </a>
+        <a href="../farmers/index.html" aria-current="page" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+          <span data-design-text-token="label-lg">Petani</span>
+        </a>
+        <a href="../harvest/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">agriculture</span>
+          <span data-design-text-token="label-lg">Panen</span>
+        </a>
+
+        <div class="my-gutter-sm border-t border-outline"></div>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted px-gutter-md py-gutter-xs">
+          Modul Berikutnya
+        </p>
+
+        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Stok</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
+        </span>
+        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Penjualan</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
+        </span>
+        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Gaji</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
+        </span>
+        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Laporan</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
+        </span>
+      </nav>
+
+      <div class="p-gutter-md border-t border-outline">
+        <a href="../login/index.html" class="flex items-center gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="bg-surface-card border-b border-outline h-18 px-gutter-md sm:px-gutter-xl flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-DEFAULT text-on-surface hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            Data Petani
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="text-right hidden sm:block">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Bu Tuti</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pengelola Operasional</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs sm:gap-0 bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs sm:p-0 sm:w-10 sm:h-10 rounded-full justify-center font-label text-label-md">
+            <span data-design-text-token="label-md">BT</span>
+            <span data-design-text-token="label-md" class="sm:hidden">Bu Tuti</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-md sm:p-gutter-xl pb-24 lg:pb-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Page Intro & Primary Action -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-display-lg-mobile sm:text-headline-lg text-on-surface">
+              Data Petani
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted mt-gutter-xs">
+              Kelola informasi petani mitra Dedy Strobery.
+            </p>
+          </div>
+
+          <button id="open-add-farmer-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-primary hover:bg-primary-hover text-on-primary rounded-DEFAULT shadow-sm transition-colors duration-state-change cursor-pointer shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">+ Tambah Petani</span>
+          </button>
+        </section>
+
+        <!-- Success Feedback Banner -->
+        <div id="farmer-toast" role="status" hidden data-component-id="alert-success" data-component-type="alert" data-component-variant="success" class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-secondary-container text-on-secondary-container border border-secondary/30">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-secondary shrink-0" aria-hidden="true">check_circle</span>
+            <span id="farmer-toast-text" data-design-text-token="label-md" class="font-label text-label-md">Data petani berhasil disimpan.</span>
+          </div>
+          <button id="close-toast-btn" type="button" aria-label="Tutup pesan" class="text-on-secondary-container hover:opacity-75 cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- Search Field -->
+        <section class="bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="relative flex items-center flex-1 max-w-md">
+            <span class="sr-only">Cari nama petani</span>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="search-farmer-input" type="search" placeholder="Cari nama petani..." class="w-full min-h-12 pl-11 pr-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+          </label>
+          <p id="farmer-count-label" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+            Menampilkan 4 petani
+          </p>
+        </section>
+
+        <!-- Desktop Farmers Table -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="hidden md:block bg-surface-card border border-outline rounded-lg shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-gutter-lg py-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Nama Petani</span>
+                </th>
+                <th scope="col" class="px-gutter-lg py-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Nomor HP</span>
+                </th>
+                <th scope="col" class="px-gutter-lg py-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Alamat</span>
+                </th>
+                <th scope="col" class="px-gutter-lg py-gutter-md text-right">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Aksi</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="farmers-tbody" class="divide-y divide-outline"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Farmers List -->
+        <div id="farmers-mobile-list" class="md:hidden flex flex-col gap-gutter-sm"></div>
+
+        <!-- Empty Search State -->
+        <div id="farmers-empty-state" hidden class="bg-surface-card border border-outline rounded-lg p-gutter-xl text-center">
+          <span class="material-symbols-outlined text-[36px] text-on-surface-muted mb-gutter-sm" aria-hidden="true">search_off</span>
+          <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Petani tidak ditemukan</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Coba kata kunci lain atau tambah petani baru.</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Navigasi cepat mobile" class="lg:hidden fixed bottom-0 inset-x-0 bg-surface-card border-t border-outline z-30 grid grid-cols-3">
+      <a href="../dashboard/index.html" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-on-surface-muted gap-1">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Beranda</span>
+      </a>
+      <a href="../farmers/index.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-primary gap-1">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Petani</span>
+      </a>
+      <a href="../harvest/index.html" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-on-surface-muted gap-1">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">agriculture</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Panen</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Farmer Modal -->
+  <dialog id="farmer-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="farmer-modal-title" class="w-[92vw] max-w-lg bg-surface-card text-on-surface border border-outline rounded-lg shadow-xl p-0 m-auto">
+    <header class="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-outline">
+      <div>
+        <h2 id="farmer-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          Tambah Petani
+        </h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">
+          Isi data petani mitra Dedy Strobery dengan lengkap.
+        </p>
+      </div>
+      <button id="close-farmer-modal-btn" type="button" aria-label="Tutup dialog" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </header>
+
+    <form id="farmer-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+      <input type="hidden" id="farmer-id-input" value>
+
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Petani</span>
+        <input id="farmer-name-input" type="text" required placeholder="Contoh: Pak Endang" class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+      </label>
+
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nomor HP</span>
+        <input id="farmer-phone-input" type="tel" inputmode="tel" required placeholder="Contoh: 0812-3456-7890" class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+      </label>
+
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Alamat</span>
+        <textarea id="farmer-address-input" rows="2" required placeholder="Contoh: Kp. Rancabali RT 02/04, Ciwidey" class="w-full px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
+      </label>
+
+      <footer class="flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-md border-t border-outline">
+        <button id="cancel-farmer-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-12 px-gutter-lg bg-surface-card hover:bg-surface-subtle border border-outline-strong text-on-surface rounded-DEFAULT cursor-pointer">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Batal</span>
+        </button>
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-12 px-gutter-lg bg-primary hover:bg-primary-hover text-on-primary rounded-DEFAULT shadow-sm cursor-pointer">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan Petani</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Modal -->
+  <dialog id="delete-modal" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-desc" class="w-[92vw] max-w-md bg-surface-card text-on-surface border border-outline rounded-lg shadow-xl p-0 m-auto">
+    <header class="p-gutter-lg pb-gutter-sm">
+      <h2 id="delete-modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">
+        Hapus Data Petani?
+      </h2>
+    </header>
+    <div id="delete-modal-desc" class="px-gutter-lg pb-gutter-lg">
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+        Apakah Anda yakin ingin menghapus data <strong id="delete-farmer-name" class="text-on-surface">petani ini</strong>?
+      </p>
+    </div>
+    <footer class="flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm p-gutter-lg border-t border-outline bg-surface-subtle/40">
+      <button id="cancel-delete-btn" type="button" class="min-h-11 px-gutter-md bg-surface-card hover:bg-surface-subtle border border-outline-strong text-on-surface rounded-DEFAULT cursor-pointer">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Batal</span>
+      </button>
+      <button id="confirm-delete-btn" type="button" class="min-h-11 px-gutter-md bg-error hover:bg-on-error-container text-on-error rounded-DEFAULT cursor-pointer">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Ya, Hapus</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="w-72 max-w-[85vw] min-h-[1024px] m-0 mr-auto bg-surface-card text-on-surface border-r border-outline p-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="h-18 px-gutter-lg flex items-center justify-between border-b border-outline">
+      <h2 id="mobile-drawer-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Dedy Strobery</h2>
+      <button id="close-drawer-btn" type="button" aria-label="Tutup menu" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </header>
+    <nav class="p-gutter-md flex flex-col gap-gutter-xs">
+      <a href="../dashboard/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-lg">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span>Beranda</span>
+      </a>
+      <a href="../farmers/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT bg-primary-container text-on-primary-container font-label text-label-lg">
+        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">group</span>
+        <span>Petani</span>
+      </a>
+      <a href="../harvest/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-lg">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">agriculture</span>
+        <span>Panen</span>
+      </a>
+      <div class="my-gutter-sm border-t border-outline"></div>
+      <a href="../login/index.html" class="flex items-center gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-md">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        <span>Keluar</span>
+      </a>
+    </nav>
+  </dialog>
+
+  <script>
+    (function () {
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      document.getElementById('mobile-menu-btn').addEventListener('click', function () { mobileDrawer.showModal(); });
+      document.getElementById('close-drawer-btn').addEventListener('click', function () { mobileDrawer.close(); });
+
+      const defaultFarmers = [
+        { id: '1', name: 'Asep', phone: '0812-2345-6789', address: 'Kp. Rancabali RT 02/04, Ciwidey' },
+        { id: '2', name: 'Ujang', phone: '0813-9876-5432', address: 'Kp. Patengan RT 01/03, Rancabali' },
+        { id: '3', name: 'Dedi', phone: '0852-4567-8901', address: 'Kp. Cipelah RT 03/02, Rancabali' },
+        { id: '4', name: 'Siti', phone: '0821-3456-7890', address: 'Kp. Sukaresmi RT 04/01, Ciwidey' }
+      ];
+
+      let farmers = defaultFarmers.slice();
+      try {
+        const stored = JSON.parse(localStorage.getItem('dedy_farmers') || 'null');
+        if (Array.isArray(stored) && stored.length > 0) farmers = stored;
+      } catch (e) {}
+
+      function saveFarmers() {
+        try { localStorage.setItem('dedy_farmers', JSON.stringify(farmers)); } catch (e) {}
+      }
+
+      const tbody = document.getElementById('farmers-tbody');
+      const mobileList = document.getElementById('farmers-mobile-list');
+      const searchInput = document.getElementById('search-farmer-input');
+      const countLabel = document.getElementById('farmer-count-label');
+      const emptyState = document.getElementById('farmers-empty-state');
+
+      const farmerModal = document.getElementById('farmer-modal');
+      const farmerModalTitle = document.getElementById('farmer-modal-title');
+      const farmerForm = document.getElementById('farmer-form');
+      const farmerIdInput = document.getElementById('farmer-id-input');
+      const farmerNameInput = document.getElementById('farmer-name-input');
+      const farmerPhoneInput = document.getElementById('farmer-phone-input');
+      const farmerAddressInput = document.getElementById('farmer-address-input');
+
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteFarmerName = document.getElementById('delete-farmer-name');
+      let pendingDeleteId = null;
+
+      const toast = document.getElementById('farmer-toast');
+      const toastText = document.getElementById('farmer-toast-text');
+      document.getElementById('close-toast-btn').addEventListener('click', function () { toast.hidden = true; });
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.hidden = false;
+      }
+
+      function openAddModal() {
+        farmerIdInput.value = '';
+        farmerNameInput.value = '';
+        farmerPhoneInput.value = '';
+        farmerAddressInput.value = '';
+        farmerModalTitle.textContent = 'Tambah Petani';
+        farmerModal.showModal();
+        farmerNameInput.focus();
+      }
+
+      function openEditModal(farmer) {
+        farmerIdInput.value = farmer.id;
+        farmerNameInput.value = farmer.name;
+        farmerPhoneInput.value = farmer.phone;
+        farmerAddressInput.value = farmer.address;
+        farmerModalTitle.textContent = 'Ubah Data Petani';
+        farmerModal.showModal();
+        farmerNameInput.focus();
+      }
+
+      function openDeleteModal(farmer) {
+        pendingDeleteId = farmer.id;
+        deleteFarmerName.textContent = farmer.name;
+        deleteModal.showModal();
+      }
+
+      function renderFarmers() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = farmers.filter(function (f) {
+          return f.name.toLowerCase().includes(query);
+        });
+
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        countLabel.textContent = 'Menampilkan ' + filtered.length + ' petani';
+        emptyState.hidden = filtered.length > 0;
+
+        filtered.forEach(function (farmer) {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-surface-subtle/50 transition-colors duration-state-change';
+
+          const tdName = document.createElement('td');
+          tdName.className = 'px-gutter-lg py-gutter-md';
+          tdName.innerHTML = '<span data-design-text-token="body-md" class="font-body text-body-md font-semibold text-on-surface"></span>';
+          tdName.firstChild.textContent = farmer.name;
+
+          const tdPhone = document.createElement('td');
+          tdPhone.className = 'px-gutter-lg py-gutter-md tabular-nums';
+          tdPhone.innerHTML = '<span data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></span>';
+          tdPhone.firstChild.textContent = farmer.phone;
+
+          const tdAddr = document.createElement('td');
+          tdAddr.className = 'px-gutter-lg py-gutter-md';
+          tdAddr.innerHTML = '<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"></span>';
+          tdAddr.firstChild.textContent = farmer.address;
+
+          const tdActions = document.createElement('td');
+          tdActions.className = 'px-gutter-lg py-gutter-md text-right';
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'inline-flex items-center gap-gutter-sm';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'min-h-[38px] px-gutter-md py-gutter-xs rounded-sm border border-outline-strong text-on-surface hover:bg-surface-subtle font-label text-label-md cursor-pointer';
+          editBtn.textContent = 'Ubah';
+          editBtn.addEventListener('click', function () { openEditModal(farmer); });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'min-h-[38px] px-gutter-md py-gutter-xs rounded-sm bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label text-label-md cursor-pointer transition-colors duration-state-change';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', function () { openDeleteModal(farmer); });
+
+          btnGroup.appendChild(editBtn);
+          btnGroup.appendChild(delBtn);
+          tdActions.appendChild(btnGroup);
+          tr.appendChild(tdName);
+          tr.appendChild(tdPhone);
+          tr.appendChild(tdAddr);
+          tr.appendChild(tdActions);
+          tbody.appendChild(tr);
+
+          // Mobile Card
+          const card = document.createElement('article');
+          card.className = 'bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-sm';
+          const info = document.createElement('div');
+          info.innerHTML =
+            '<p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface"></p>' +
+            '<p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums mt-[2px]"></p>' +
+            '<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-[2px]"></p>';
+          info.children[0].textContent = farmer.name;
+          info.children[1].textContent = farmer.phone;
+          info.children[2].textContent = farmer.address;
+
+          const mobileActions = document.createElement('div');
+          mobileActions.className = 'grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline';
+          const mEdit = document.createElement('button');
+          mEdit.type = 'button';
+          mEdit.className = 'min-h-[42px] rounded-DEFAULT border border-outline-strong text-on-surface font-label text-label-md cursor-pointer';
+          mEdit.textContent = 'Ubah';
+          mEdit.addEventListener('click', function () { openEditModal(farmer); });
+
+          const mDel = document.createElement('button');
+          mDel.type = 'button';
+          mDel.className = 'min-h-[42px] rounded-DEFAULT bg-error-container text-on-error-container font-label text-label-md cursor-pointer';
+          mDel.textContent = 'Hapus';
+          mDel.addEventListener('click', function () { openDeleteModal(farmer); });
+
+          mobileActions.appendChild(mEdit);
+          mobileActions.appendChild(mDel);
+          card.appendChild(info);
+          card.appendChild(mobileActions);
+          mobileList.appendChild(card);
+        });
+      }
+
+      document.getElementById('open-add-farmer-btn').addEventListener('click', openAddModal);
+      document.getElementById('close-farmer-modal-btn').addEventListener('click', function () { farmerModal.close(); });
+      document.getElementById('cancel-farmer-btn').addEventListener('click', function () { farmerModal.close(); });
+      document.getElementById('cancel-delete-btn').addEventListener('click', function () { deleteModal.close(); });
+
+      document.getElementById('confirm-delete-btn').addEventListener('click', function () {
+        if (pendingDeleteId) {
+          farmers = farmers.filter(function (f) { return f.id !== pendingDeleteId; });
+          saveFarmers();
+          renderFarmers();
+          showToast('Data petani berhasil dihapus.');
+          pendingDeleteId = null;
+        }
+        deleteModal.close();
+      });
+
+      farmerForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = farmerIdInput.value;
+        const name = farmerNameInput.value.trim();
+        const phone = farmerPhoneInput.value.trim();
+        const address = farmerAddressInput.value.trim();
+        if (!name || !phone || !address) return;
+
+        if (id) {
+          farmers = farmers.map(function (f) {
+            return f.id === id ? { id: id, name: name, phone: phone, address: address } : f;
+          });
+          showToast('Data petani "' + name + '" berhasil diperbarui.');
+        } else {
+          farmers.unshift({ id: String(Date.now()), name: name, phone: phone, address: address });
+          showToast('Petani "' + name + '" berhasil ditambahkan.');
+        }
+        saveFarmers();
+        renderFarmers();
+        farmerModal.close();
+      });
+
+      searchInput.addEventListener('input', renderFarmers);
+      renderFarmers();
+
+      if (window.location.search.includes('action=add')) {
+        openAddModal();
+      }
+    })();
+  </script>
+
+
+</body></html>
