@@ -109,7 +109,26 @@ globalThis.tailwind.config = {
     }
     [hidden] { display: none !important; }
     dialog::backdrop { background: rgba(41, 41, 41, 0.45); }
+    @media print {
+      body * { visibility: hidden !important; }
+      #harvest-receipt-preview,
+      #harvest-receipt-preview * { visibility: visible !important; }
+      #harvest-receipt-preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: 0;
+        box-shadow: none;
+        background: #fff;
+        color: #000;
+        padding: 24px;
+      }
+      #receipt-actions,
+      #prototype-receipt-note { display: none !important; }
+    }
   </style>
+  <script src="../../assets/harvest-receipt.js"></script>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -233,6 +252,36 @@ globalThis.tailwind.config = {
             </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-sm">
+            <div id="harvest-receipt-preview" class="w-full bg-surface-card text-on-surface border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-md" hidden>
+              <header class="text-center border-b border-outline pb-gutter-md">
+                <p class="font-headline text-headline-sm">Nota Panen</p>
+                <p class="font-body text-body-sm text-on-surface-muted">Dedy Strobery Manager</p>
+                <p id="receipt-number" class="font-label text-label-md mt-gutter-xs tabular-nums"></p>
+              </header>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <div><dt class="font-body text-body-sm text-on-surface-muted">Tanggal dan waktu</dt><dd id="receipt-date" class="font-label text-label-md tabular-nums"></dd></div>
+                <div><dt class="font-body text-body-sm text-on-surface-muted">Petani</dt><dd id="receipt-farmer" class="font-label text-label-md"></dd></div>
+                <div><dt class="font-body text-body-sm text-on-surface-muted">Kontak petani</dt><dd id="receipt-phone" class="font-label text-label-md"></dd></div>
+                <div><dt class="font-body text-body-sm text-on-surface-muted">Berat panen</dt><dd id="receipt-weight" class="font-label text-label-md tabular-nums"></dd></div>
+                <div><dt class="font-body text-body-sm text-on-surface-muted">Harga per kg</dt><dd id="receipt-price" class="font-label text-label-md tabular-nums"></dd></div>
+                <div><dt class="font-body text-body-sm text-on-surface-muted">Total nilai panen</dt><dd id="receipt-total" class="font-headline text-headline-sm text-primary tabular-nums"></dd></div>
+              </dl>
+              <p id="receipt-payment-status" class="font-body text-body-sm text-on-surface-muted" hidden></p>
+              <p id="prototype-receipt-note" class="font-body text-body-sm text-on-surface-muted border-t border-outline pt-gutter-sm">
+                Nota prototipe berbasis localStorage. Belum terhubung ke database produksi.
+              </p>
+              <div id="receipt-actions" class="flex flex-col sm:flex-row gap-gutter-sm">
+                <button id="whatsapp-share-btn" type="button" class="min-h-12 px-gutter-lg rounded-DEFAULT bg-secondary text-on-secondary font-label text-label-lg">
+                  Bagikan melalui WhatsApp
+                </button>
+                <button id="print-receipt-btn" type="button" class="min-h-12 px-gutter-lg rounded-DEFAULT bg-surface-card text-on-surface border border-outline-strong font-label text-label-lg">
+                  Cetak Nota
+                </button>
+              </div>
+              <p id="whatsapp-warning" role="status" class="font-body text-body-sm text-warning-container bg-warning p-gutter-sm rounded-DEFAULT hidden"></p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-sm">
             <button id="add-another-harvest-btn" type="button" class="min-h-12 px-gutter-lg bg-secondary text-on-secondary rounded-DEFAULT font-label text-label-lg cursor-pointer">
               <span data-design-text-token="label-lg">Catat Panen Lagi</span>
             </button>
@@ -272,7 +321,7 @@ globalThis.tailwind.config = {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
                 <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Berat Panen (kg)</span>
-                <input id="harvest-weight-input" type="number" min="0.5" step="0.5" value="10" inputmode="decimal" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg tabular-nums border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                <input id="harvest-weight-input" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg tabular-nums border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
               </label>
 
               <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
@@ -386,20 +435,32 @@ globalThis.tailwind.config = {
   </dialog>
 
   <script>
-    /* global DedyStockLedger */
+    /* global DedyStockLedger, DedyHarvestReceipt */
     (function () {
       const mobileDrawer = document.getElementById('mobile-drawer');
       document.getElementById('mobile-menu-btn').addEventListener('click', function () { mobileDrawer.showModal(); });
       document.getElementById('close-drawer-btn').addEventListener('click', function () { mobileDrawer.close(); });
 
-      const defaultFarmers = ['Asep', 'Ujang', 'Dedi', 'Siti'];
-      let farmerNames = defaultFarmers.slice();
+      const defaultFarmers = [
+        { name: 'Asep', phone: '' },
+        { name: 'Ujang', phone: '' },
+        { name: 'Dedi', phone: '' },
+        { name: 'Siti', phone: '' }
+      ];
+      let farmerRecords = defaultFarmers.slice();
       try {
         const stored = JSON.parse(localStorage.getItem('dedy_farmers') || 'null');
         if (Array.isArray(stored) && stored.length > 0) {
-          farmerNames = stored.map(function (f) { return f.name; });
+          farmerRecords = stored.map(function (farmer) {
+            return typeof farmer === 'object'
+              ? farmer
+              : { name: String(farmer), phone: '' };
+          });
         }
       } catch { console.warn("Unable to read saved browser data."); }
+      const farmerNames = farmerRecords.map(function (farmer) {
+        return String(farmer.name || '').trim();
+      }).filter(Boolean);
 
       const farmerInput = document.getElementById('farmer-search-select');
       const dropdownList = document.getElementById('farmer-dropdown-list');
@@ -424,6 +485,54 @@ globalThis.tailwind.config = {
         return 'Rp' + Math.round(amount).toLocaleString('id-ID');
       }
 
+      let currentReceipt = null;
+
+      function renderHarvestReceipt(receipt) {
+        currentReceipt = receipt;
+        document.getElementById('harvest-receipt-preview').hidden = false;
+        document.getElementById('receipt-number').textContent = receipt.receiptNumber;
+        document.getElementById('receipt-date').textContent =
+          DedyHarvestReceipt.formatJakartaDateTime(receipt.effectiveAt);
+        document.getElementById('receipt-farmer').textContent = receipt.farmerName;
+        document.getElementById('receipt-phone').textContent =
+          receipt.farmerPhone || 'Nomor telepon belum tersedia';
+        document.getElementById('receipt-weight').textContent =
+          DedyHarvestReceipt.formatKg(receipt.quantityKg);
+        document.getElementById('receipt-price').textContent =
+          DedyHarvestReceipt.formatRupiah(receipt.pricePerKg) + '/kg';
+        document.getElementById('receipt-total').textContent =
+          DedyHarvestReceipt.formatRupiah(receipt.totalValue);
+
+        const paymentStatus = document.getElementById('receipt-payment-status');
+        if (receipt.paymentStatus) {
+          paymentStatus.textContent = 'Status pembayaran: ' + receipt.paymentStatus;
+          paymentStatus.hidden = false;
+        } else {
+          paymentStatus.textContent = '';
+          paymentStatus.hidden = true;
+        }
+
+        const warning = document.getElementById('whatsapp-warning');
+        warning.hidden = true;
+      }
+
+      document.getElementById('whatsapp-share-btn').addEventListener('click', function () {
+        if (!currentReceipt) return;
+        const warning = document.getElementById('whatsapp-warning');
+        const url = DedyHarvestReceipt.buildWhatsAppUrl(currentReceipt);
+        if (!url) {
+          warning.textContent = 'Nomor telepon petani belum tersedia. Masukkan nomor telepon petani sebelum membagikan melalui WhatsApp.';
+          warning.hidden = false;
+          return;
+        }
+        warning.hidden = true;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('print-receipt-btn').addEventListener('click', function () {
+        window.print();
+      });
+
       function updateCalculation() {
         const farmer = farmerInput.value.trim() || '-';
         const weight = Math.max(0, parseFloat(weightInput.value) || 0);
@@ -431,10 +540,10 @@ globalThis.tailwind.config = {
         const total = weight * price;
 
         calcFarmerDisplay.textContent = farmer;
-        calcWeightDisplay.textContent = weight + ' kg';
+        calcWeightDisplay.textContent = DedyHarvestReceipt.formatKg(weight);
         calcPriceDisplay.textContent = formatRupiah(price) + '/kg';
         calcTotalDisplay.textContent = formatRupiah(total);
-        stockPreviewText.textContent = 'Stok bertambah: ' + weight + ' kg';
+        stockPreviewText.textContent = 'Stok bertambah: ' + DedyHarvestReceipt.formatKg(weight);
       }
 
       function renderDropdown(filterText) {
@@ -508,19 +617,24 @@ globalThis.tailwind.config = {
         if (!farmer || weight <= 0) return;
 
         const total = Math.round(weight * price);
+        let receipt;
         try {
           const existing = JSON.parse(localStorage.getItem('dedy_harvests') || '[]');
           const now = new Date();
           const d = dateInput.value ? new Date(dateInput.value + 'T12:00:00+07:00') : now;
+          const effectiveAt = now.toISOString();
           const dateLabel = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
           const harvestId = 'harvest-' + now.getTime() + '-' + Math.random().toString(36).slice(2);
+          const phone = DedyHarvestReceipt.findFarmerPhone(farmerRecords, farmer);
           existing.unshift({
             id: harvestId,
             farmer: farmer,
+            phone: phone,
             date: dateLabel,
             businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now),
-            effectiveAt: d.toISOString(),
+            effectiveAt: effectiveAt,
             weight: weight,
+            pricePerKg: price,
             total: total
           });
           localStorage.setItem('dedy_harvests', JSON.stringify(existing));
@@ -528,18 +642,32 @@ globalThis.tailwind.config = {
             id: harvestId,
             quantity: weight,
             reason: 'Hasil panen',
-            effectiveAt: d.toISOString(),
+            effectiveAt: effectiveAt,
             businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now)
+          });
+          receipt = DedyHarvestReceipt.createReceipt({
+            harvestId: harvestId,
+            effectiveAt: effectiveAt,
+            businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now),
+            farmerName: farmer,
+            farmerPhone: phone,
+            quantityKg: weight,
+            pricePerKg: price,
+            totalValue: total,
+            paymentStatus: null
           });
         } catch (error) { console.error("Unable to save harvest data:", error); savedSummaryText.textContent = "Gagal menyimpan data panen. Silakan coba lagi."; successCard.hidden = true; return; }
 
-        savedSummaryText.textContent = 'Petani: ' + farmer + ' • Berat: ' + weight + ' kg • Total Pembayaran: ' + formatRupiah(total);
+        savedSummaryText.textContent = 'Petani: ' + farmer + ' • Berat: ' + DedyHarvestReceipt.formatKg(weight) + ' • Total Pembayaran: ' + formatRupiah(total);
         successCard.hidden = false;
+        renderHarvestReceipt(receipt);
         successCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
 
       document.getElementById('add-another-harvest-btn').addEventListener('click', function () {
         successCard.hidden = true;
+        document.getElementById('harvest-receipt-preview').hidden = true;
+        currentReceipt = null;
         weightInput.value = '';
         updateCalculation();
         weightInput.focus();

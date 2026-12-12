@@ -127,3 +127,84 @@ test("Stock ledger requires Bu Tuti confirmation and adjustment reasons", () => 
     assert.equal(snapshot.totalHarvested, 12.5);
     assert.equal(snapshot.totalSold, 2.5);
 });
+
+test("Harvest receipt preserves totals and generates unique Indonesian WhatsApp links", () => {
+    const receiptModule = require("../frontend/assets/harvest-receipt.js");
+    const ledgerModule = require("../frontend/assets/stock-ledger.js");
+    globalThis.localStorage = {
+        values: new Map(),
+        getItem(key) {
+            return this.values.has(key) ? this.values.get(key) : null;
+        },
+        setItem(key, value) {
+            this.values.set(key, String(value));
+        }
+    };
+
+    const first = receiptModule.createReceipt({
+        harvestId: "harvest-one",
+        effectiveAt: "2026-12-12T05:15:00.000Z",
+        businessDate: "2026-12-12",
+        farmerName: "Asep",
+        farmerPhone: "0812-3456-7890",
+        quantityKg: 10.25,
+        pricePerKg: 35000,
+        totalValue: 358750,
+        paymentStatus: null
+    });
+    const second = receiptModule.createReceipt({
+        harvestId: "harvest-two",
+        effectiveAt: "2026-12-12T06:15:00.000Z",
+        businessDate: "2026-12-12",
+        farmerName: "Siti",
+        farmerPhone: "",
+        quantityKg: 2.5,
+        pricePerKg: 34000,
+        totalValue: 85000,
+        paymentStatus: null
+    });
+
+    assert.match(first.receiptNumber, /^NP-\d{8}-001$/);
+    assert.match(second.receiptNumber, /^NP-\d{8}-002$/);
+    assert.equal(first.quantityKg, 10.25);
+    assert.equal(first.pricePerKg, 35000);
+    assert.equal(first.totalValue, 358750);
+    assert.equal(first.paymentStatus, null);
+    assert.equal(receiptModule.normalizeIndonesianPhone("0812-3456-7890"), "6281234567890");
+
+    const url = receiptModule.buildWhatsAppUrl(first);
+    assert.match(url, /^https:\/\/wa\.me\/6281234567890\?text=/);
+    assert.match(decodeURIComponent(url), /Nota Panen/);
+    assert.match(decodeURIComponent(url), /Total nilai panen: Rp358\.750/);
+    assert.equal(receiptModule.buildWhatsAppUrl(second), "");
+
+    const message = receiptModule.buildWhatsAppMessage(first);
+    assert.doesNotMatch(message, /Status pembayaran/);
+
+    const stockBefore = ledgerModule.getSnapshot().currentStock;
+    receiptModule.createReceipt({
+        harvestId: "receipt-only-harvest",
+        effectiveAt: "2026-12-12T07:15:00.000Z",
+        farmerName: "Asep",
+        quantityKg: 1.25,
+        pricePerKg: 35000,
+        totalValue: 43750
+    });
+    assert.equal(ledgerModule.getSnapshot().currentStock, stockBefore);
+});
+
+test("Harvest page has receipt preview, WhatsApp, print, and stock-safe generation", () => {
+    const harvestPage = fs.readFileSync(
+        path.join(process.cwd(), "frontend/pages/harvest/index.html"),
+        "utf8"
+    );
+    assert.match(harvestPage, /id="harvest-receipt-preview"/);
+    assert.match(harvestPage, /Bagikan melalui WhatsApp/);
+    assert.match(harvestPage, /Cetak Nota/);
+    assert.match(harvestPage, /Nomor telepon petani belum tersedia/);
+    assert.match(harvestPage, /DedyHarvestReceipt\.createReceipt/);
+
+    const printIndex = harvestPage.indexOf("@media print");
+    assert.ok(printIndex >= 0);
+    assert.match(harvestPage.slice(printIndex), /#harvest-receipt-preview/);
+});
