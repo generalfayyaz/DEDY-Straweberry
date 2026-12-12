@@ -98,7 +98,6 @@ globalThis.tailwind.config = {
     },
   },
 };
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
@@ -398,7 +397,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (Array.isArray(stored) && stored.length > 0) {
           farmerNames = stored.map(function (f) { return f.name; });
         }
-      } catch (e) {}
+      } catch { console.warn("Unable to read saved browser data."); }
 
       const farmerInput = document.getElementById('farmer-search-select');
       const dropdownList = document.getElementById('farmer-dropdown-list');
@@ -513,7 +512,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const dateLabel = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
           existing.unshift({ farmer: farmer, date: dateLabel, weight: weight, total: total });
           localStorage.setItem('dedy_harvests', JSON.stringify(existing));
-        } catch (err) {}
+        } catch (error) { console.error("Unable to save harvest data:", error); savedSummaryText.textContent = "Gagal menyimpan data panen. Silakan coba lagi."; successCard.hidden = true; return; }
 
         savedSummaryText.textContent = 'Petani: ' + farmer + ' • Berat: ' + weight + ' kg • Total Pembayaran: ' + formatRupiah(total);
         successCard.hidden = false;

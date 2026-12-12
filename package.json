@@ -1,0 +1,32 @@
+{
+  "name": "dedy-strawbery-manager-github",
+  "version": "1.0.0",
+  "description": "A lightweight web-based management project for a family-run strawberry farming and distribution business.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint frontend/**/*.html",
+    "build": "node scripts/build.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/generalfayyaz/DEDY-Straweberry.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/generalfayyaz/DEDY-Straweberry/issues"
+  },
+  "homepage": "https://github.com/generalfayyaz/DEDY-Straweberry#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.0"
+  }
+}

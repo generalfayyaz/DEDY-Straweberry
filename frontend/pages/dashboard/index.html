@@ -98,7 +98,6 @@ globalThis.tailwind.config = {
     },
   },
 };
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
@@ -442,7 +441,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (Array.isArray(savedFarmers)) {
           farmerDelta = savedFarmers.length - 4;
         }
-      } catch (e) {}
+      } catch { console.warn("Unable to read saved browser data."); }
 
       const allHarvests = extraHarvests.concat(defaultHarvests);
       const extraWeight = extraHarvests.reduce(function (sum, item) { return sum + Number(item.weight || 0); }, 0);
