@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penjualan - Dedy Strobery Manager</title>
+<script src="https://cdn.tailwindcss.com"></script><script>globalThis.tailwind=globalThis.tailwind||{};</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<script src="../../assets/vendor/supabase.js"></script><script src="../../assets/supabase-client.js"></script><script src="../../assets/data-utils.js"></script>
+<style>[hidden]{display:none!important}.material-symbols-outlined{font-family:"Material Symbols Outlined";line-height:1}</style>
+<link rel="stylesheet" href="../../assets/app-shell.css">
+</head>
+<body data-dsm-page="sales" data-dsm-active-page="sales" data-dsm-title="Penjualan & Distribusi" class="dsm-app-body"><main class="dsm-page-content"><div class="max-w-6xl mx-auto flex flex-col gap-6">
+<header class="flex flex-col sm:flex-row justify-between gap-4"><div><h1 class="text-2xl font-bold">Penjualan &amp; Distribusi</h1><p class="text-sm text-[#737373]">Catat penjualan dan serah terima fisik.</p></div><button id="open-sale" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-xl font-semibold">Catat Penjualan</button></header>
+<p id="sales-message" role="status" class="p-3 rounded-xl bg-white border border-[#E8E1D8]">Memuat penjualan…</p>
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4"><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Penjualan Selesai</p><p id="sales-qty" class="text-3xl font-bold mt-2">0,00 kg</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Nilai Penjualan</p><p id="sales-total" class="text-3xl font-bold mt-2">Rp0</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Penjualan Kredit</p><p id="sales-credit" class="text-3xl font-bold mt-2">0</p></article></section>
+<section class="bg-white border border-[#E8E1D8] rounded-xl overflow-hidden"><h2 class="p-5 font-bold border-b border-[#E8E1D8]">Daftar Penjualan</h2><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-[#F6F0E7]"><th class="p-4 text-sm">Pembeli</th><th class="p-4 text-sm">Tanggal</th><th class="p-4 text-sm text-right">Berat</th><th class="p-4 text-sm text-right">Harga/kg</th><th class="p-4 text-sm">Status</th><th class="p-4 text-sm">Aksi</th></tr></thead><tbody id="sales-rows"></tbody></table></div><p id="sales-empty" class="p-8 text-center text-[#737373]" hidden>Belum ada penjualan tercatat.</p></section>
+</div></main><dialog id="sale-dialog" class="w-[92vw] max-w-lg rounded-xl p-0 bg-white border border-[#E8E1D8]"><form id="sale-form" class="p-5 flex flex-col gap-4">
+<h2 class="text-xl font-bold">Catat Penjualan</h2>
+<label class="flex flex-col gap-1 text-sm font-semibold">Nama Pembeli<input id="sale-buyer" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+<label class="flex flex-col gap-1 text-sm font-semibold">Nomor Telepon<input id="sale-phone" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="flex flex-col gap-1 text-sm font-semibold">Berat (kg)<input id="sale-qty" type="number" min="0.01" step="0.01" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><label class="flex flex-col gap-1 text-sm font-semibold">Harga/kg<input id="sale-price" type="number" min="0" step="1" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label></div>
+<label class="flex flex-col gap-1 text-sm font-semibold">Tanggal Serah Terima<input id="sale-time" type="datetime-local" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+<label class="flex flex-col gap-1 text-sm font-semibold">Metode Pembayaran<select id="sale-method" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"><option value="cash">Tunai</option><option value="bank_transfer">Transfer Bank</option></select></label>
+<label class="flex items-center gap-2 text-sm"><input id="sale-credit" type="checkbox"> Penjualan kredit (persetujuan Bu Tuti diperlukan)</label>
+<label id="sale-reason-wrap" hidden class="flex flex-col gap-1 text-sm font-semibold">Alasan Harga Nol<input id="sale-reason" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+<p id="sale-error" hidden class="p-3 rounded-lg bg-[#FFEDEA] text-[#690005]"></p>
+<div class="flex flex-col-reverse sm:flex-row justify-end gap-2"><button id="close-sale" type="button" class="min-h-12 px-5 border rounded-lg">Batal</button><button type="submit" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-lg">Simpan &amp; Konfirmasi</button></div>
+</form></dialog>
+<script src="../../assets/app-shell.js"></script>
+<script>
+/* global DedySupabase */
+(function(){
+ const dialog=document.getElementById('sale-dialog');
+ const reasonWrap=document.getElementById('sale-reason-wrap');
+ const reasonInput=document.getElementById('sale-reason');
+ const form=document.getElementById('sale-form');
+ const submitButton=form.querySelector('button[type="submit"]');
+ const saleFields=['sale-buyer','sale-phone','sale-qty','sale-price','sale-credit','sale-method'];
+ let currentSales=[];
+ let activeSaleId=null;
+ let activeSaleRow=null;
+ let saving=false;
+ document.getElementById('open-sale').addEventListener('click',()=>dialog.showModal());
+ document.getElementById('close-sale').addEventListener('click',()=>dialog.close());
+ document.getElementById('sale-price').addEventListener('input',function(){
+  const zeroPrice=Number(this.value)===0;
+  reasonWrap.hidden=!zeroPrice;
+  reasonInput.required=zeroPrice;
+ });
+ form.addEventListener('reset',function(){
+  reasonWrap.hidden=true;
+  reasonInput.required=false;
+ });
+ function lockSaleFields(locked){
+  saleFields.forEach(function(id){document.getElementById(id).disabled=locked;});
+ }
+ function resetSaleForm(){
+  form.reset();
+  lockSaleFields(false);
+  activeSaleId=null;
+  activeSaleRow=null;
+  document.getElementById('sale-time').disabled=false;
+ }
+ function fillSaleDraft(row){
+  activeSaleId=row.id;
+  activeSaleRow=row;
+  document.getElementById('sale-buyer').value=row.buyer_name||'';
+  document.getElementById('sale-phone').value=row.buyer_phone||'';
+  document.getElementById('sale-qty').value=row.quantity_kg;
+  document.getElementById('sale-price').value=row.price_per_kg_idr;
+  document.getElementById('sale-credit').checked=row.is_credit_sale===true;
+  document.getElementById('sale-method').value=row.payment_method||'cash';
+  document.getElementById('sale-time').value='';
+  document.getElementById('sale-time').disabled=false;
+  lockSaleFields(true);
+  const zeroPrice=Number(row.price_per_kg_idr)===0;
+  reasonWrap.hidden=!zeroPrice;
+  reasonInput.required=zeroPrice;
+  reasonInput.value=row.zero_price_reason||'';
+  dialog.showModal();
+ }
+ function rupiah(v){return 'Rp'+Math.round(Number(v)||0).toLocaleString('id-ID');}
+ async function load(){
+  const message=document.getElementById('sales-message');
+  try{
+   const auth=await DedySupabase.requireSession('../login/index.html');if(!auth)return;
+   const result=await window.DedyDataUtils.fetchAll(DedySupabase.client.from('sales').select('id,sale_date,quantity_kg,price_per_kg_idr,zero_price_reason,buyer_name,buyer_phone,payment_method,status,is_credit_sale,credit_approved_by_user_id,stock_effective_at').order('sale_date',{ascending:false}));
+   currentSales=result.data;
+   if(activeSaleId)activeSaleRow=currentSales.find(function(row){return row.id===activeSaleId;})||activeSaleRow;
+   const completed=currentSales.filter(r=>r.status==='completed');
+   const kg=completed.reduce((n,r)=>n+Number(r.quantity_kg||0),0);
+   const total=completed.reduce((n,r)=>n+Math.round(Number(r.quantity_kg||0)*Number(r.price_per_kg_idr||0)),0);
+   document.getElementById('sales-qty').textContent=kg.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg';
+   document.getElementById('sales-total').textContent=rupiah(total);
+   document.getElementById('sales-credit').textContent=String(completed.filter(r=>r.is_credit_sale).length);
+   const rows=document.getElementById('sales-rows');rows.textContent='';
+   document.getElementById('sales-empty').hidden=currentSales.length>0;
+   currentSales.forEach(r=>{const tr=document.createElement('tr');tr.className='border-t border-[#E8E1D8]';tr.innerHTML='<td class="p-4"></td><td class="p-4"></td><td class="p-4 text-right"></td><td class="p-4 text-right"></td><td class="p-4"></td><td class="p-4"></td>';tr.children[0].textContent=r.buyer_name||'-';tr.children[1].textContent=r.sale_date||'-';tr.children[2].textContent=(Number(r.quantity_kg)||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg';tr.children[3].textContent=rupiah(r.price_per_kg_idr);tr.children[4].textContent=r.status==='completed'?'Selesai':r.status==='draft'?'Draf':'Dibatalkan';if(r.status==='draft'){const resume=document.createElement('button');resume.type='button';resume.className='px-2 py-1 text-[#680014] font-semibold';resume.textContent='Lanjutkan';resume.addEventListener('click',()=>fillSaleDraft(r));const cancel=document.createElement('button');cancel.type='button';cancel.className='px-2 py-1 text-[#737373]';cancel.textContent='Batalkan';cancel.addEventListener('click',async()=>{const reason=window.prompt('Alasan pembatalan penjualan:');if(reason===null)return;if(!reason.trim()){window.alert('Alasan pembatalan wajib diisi.');return;}cancel.disabled=true;try{const result=await DedySupabase.client.rpc('void_sale',{p_sale_id:r.id,p_reason:reason.trim()});if(result.error)throw result.error;if(activeSaleId===r.id)resetSaleForm();await load();}catch(error){cancel.disabled=false;window.alert(error.message||'Draf penjualan tidak dapat dibatalkan.');}});tr.children[5].append(resume,cancel);}rows.appendChild(tr);});
+   message.textContent='Penjualan dimuat dari Supabase.';
+  }catch(error){message.textContent=error.message||'Penjualan tidak dapat dimuat.';}
+ }
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();const err=document.getElementById('sale-error');err.hidden=true;
+  if(saving)return;saving=true;submitButton.disabled=true;
+  try{
+   const dateTime=document.getElementById('sale-time').value;if(!dateTime) throw new Error('Waktu serah terima wajib diisi.');
+   const effective=new Date(dateTime+':00+07:00');
+   if(Number.isNaN(effective.getTime())||effective.getTime()>Date.now())throw new Error('Waktu serah terima tidak valid atau berada di masa depan.');
+   const effectiveIso=effective.toISOString();
+   const saleDate=dateTime.slice(0,10);
+   if(activeSaleRow&&activeSaleRow.sale_date!==saleDate)throw new Error('Tanggal serah terima harus sama dengan tanggal draf penjualan.');
+   const isCredit=activeSaleRow?activeSaleRow.is_credit_sale===true:document.getElementById('sale-credit').checked;
+   const price=Number(document.getElementById('sale-price').value);
+   const reason=price===0?document.getElementById('sale-reason').value.trim():null;
+   if(price===0&&!reason) throw new Error('Alasan harga nol wajib diisi.');
+   if(!activeSaleId){
+    const draft=await DedySupabase.client.rpc('create_draft_sale',{
+     p_sale_date:saleDate,p_quantity_kg:Number(document.getElementById('sale-qty').value),
+     p_price_per_kg_idr:price,p_zero_price_reason:reason,p_buyer_name:document.getElementById('sale-buyer').value.trim(),
+     p_buyer_phone:document.getElementById('sale-phone').value.trim(),p_payment_method:isCredit?null:document.getElementById('sale-method').value,
+     p_is_credit_sale:isCredit,p_notes:null
+    });if(draft.error)throw draft.error;
+    activeSaleId=draft.data;
+    activeSaleRow={id:activeSaleId,sale_date:saleDate,is_credit_sale:isCredit,credit_approved_by_user_id:null};
+    lockSaleFields(true);
+   }
+   if(activeSaleRow&&activeSaleRow.is_credit_sale&&!activeSaleRow.credit_approved_by_user_id){
+    const approved=await DedySupabase.client.rpc('approve_credit_sale',{p_sale_id:activeSaleId});if(approved.error)throw approved.error;
+    activeSaleRow.credit_approved_by_user_id='approved';
+   }
+   const completed=await DedySupabase.client.rpc('complete_sale',{p_sale_id:activeSaleId,p_confirmed_stock_effective_at:effectiveIso});if(completed.error)throw completed.error;
+   dialog.close();resetSaleForm();await load();
+  }catch(error){err.textContent=error.message||'Penjualan gagal disimpan.';err.hidden=false;await load();}
+  finally{saving=false;submitButton.disabled=false;}
+ });
+ document.getElementById('close-sale').addEventListener('click',function(){dialog.close();resetSaleForm();});
+ load();
+})();
+</script></body></html>

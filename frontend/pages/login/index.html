@@ -101,6 +101,8 @@ globalThis.tailwind.config = {
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="../../assets/vendor/supabase.js"></script>
+  <script src="../../assets/supabase-client.js"></script>
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -151,7 +153,7 @@ globalThis.tailwind.config = {
             <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-gutter-md pointer-events-none" aria-hidden="true">mail</span>
-              <input id="email-input" type="email" name="email" value="bututi@dedystrobery.id" placeholder="bututi@dedystrobery.id" autocomplete="email" inputmode="email" required class="w-full min-h-12 pl-11 pr-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+              <input id="email-input" type="email" name="email" value="" placeholder="user@example.com" autocomplete="email" inputmode="email" required class="w-full min-h-12 pl-11 pr-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
             </div>
           </label>
 
@@ -162,7 +164,7 @@ globalThis.tailwind.config = {
             </label>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-gutter-md pointer-events-none" aria-hidden="true">lock</span>
-              <input id="password-input" type="password" name="password" value="panen2026" placeholder="Masukkan kata sandi" autocomplete="current-password" required class="w-full min-h-12 pl-11 pr-12 py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+              <input id="password-input" type="password" name="password" value="" placeholder="Masukkan kata sandi" autocomplete="current-password" required class="w-full min-h-12 pl-11 pr-12 py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
               <button id="toggle-password-btn" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false" class="absolute right-1 w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle flex items-center justify-center transition-colors duration-state-change cursor-pointer">
                 <span id="toggle-password-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
               </button>
@@ -176,15 +178,6 @@ globalThis.tailwind.config = {
           </button>
         </form>
 
-        <!-- Prototype Demo Helper -->
-        <div class="mt-gutter-lg pt-gutter-md border-t border-outline flex flex-wrap items-center justify-between gap-gutter-sm">
-          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
-            Akun pengelola resmi
-          </span>
-          <button id="demo-error-btn" type="button" class="text-label-sm font-label text-primary hover:underline cursor-pointer">
-            Simulasi salah sandi
-          </button>
-        </div>
       </section>
 
       <footer class="text-center mt-gutter-lg">
@@ -196,6 +189,7 @@ globalThis.tailwind.config = {
   </div>
 
   <script>
+    /* global DedySupabase */
     (function () {
       const form = document.getElementById('login-form');
       const emailInput = document.getElementById('email-input');
@@ -204,7 +198,16 @@ globalThis.tailwind.config = {
       const toggleIcon = document.getElementById('toggle-password-icon');
       const errorAlert = document.getElementById('login-error-alert');
       const errorDetail = document.getElementById('login-error-detail');
-      const demoErrorBtn = document.getElementById('demo-error-btn');
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('error') === 'profile') {
+        showError('Akun belum memiliki profil aplikasi aktif. Hubungi pengelola sistem.');
+      } else if (params.get('error') === 'auth') {
+        showError('Sesi tidak dapat dipulihkan. Silakan masuk kembali.');
+      }
+      DedySupabase.initLoginPage(
+        'index.html',
+        '../dashboard/index.html'
+      );
 
       toggleBtn.addEventListener('click', function () {
         const isPassword = passwordInput.type === 'password';
@@ -230,12 +233,6 @@ globalThis.tailwind.config = {
       emailInput.addEventListener('input', clearError);
       passwordInput.addEventListener('input', clearError);
 
-      demoErrorBtn.addEventListener('click', function () {
-        passwordInput.value = 'salah123';
-        showError('Periksa kembali email dan kata sandi akun pengelola Anda.');
-        passwordInput.focus();
-      });
-
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         const email = emailInput.value.trim();
@@ -246,13 +243,25 @@ globalThis.tailwind.config = {
           emailInput.focus();
           return;
         }
-        if (!password || password.length < 4 || password === 'salah123') {
-          showError('Periksa kembali email dan kata sandi akun pengelola Anda.');
+        if (!password) {
+          showError('Masukkan kata sandi akun Anda.');
           passwordInput.focus();
           return;
         }
-
-        window.location.href = '../dashboard/index.html';
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        DedySupabase.signIn(email, password).then(function () {
+          window.location.href = '../dashboard/index.html';
+        }).catch(function (error) {
+          submitButton.disabled = false;
+          if (error.code === 'PROFILE_NOT_PROVISIONED') {
+            showError(error.message);
+          } else if (error.message) {
+            showError(error.message);
+          } else {
+            showError('Email atau kata sandi tidak valid.');
+          }
+        });
       });
     })();
   </script>

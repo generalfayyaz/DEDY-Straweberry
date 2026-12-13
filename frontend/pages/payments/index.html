@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pembayaran Petani - Dedy Strobery Manager</title>
+<script src="https://cdn.tailwindcss.com"></script><script>globalThis.tailwind=globalThis.tailwind||{};</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<script src="../../assets/vendor/supabase.js"></script><script src="../../assets/supabase-client.js"></script><script src="../../assets/data-utils.js"></script><script src="../../assets/payment-obligations.js"></script>
+<style>[hidden]{display:none!important}.material-symbols-outlined{font-family:"Material Symbols Outlined";line-height:1}</style>
+<link rel="stylesheet" href="../../assets/app-shell.css">
+</head>
+<body data-dsm-page="payments" data-dsm-active-page="payments" data-dsm-title="Pembayaran Petani" class="dsm-app-body"><main class="dsm-page-content"><div class="max-w-6xl mx-auto flex flex-col gap-6"><header class="flex flex-col sm:flex-row justify-between gap-4"><div><h1 class="text-2xl font-bold">Pembayaran Petani</h1><p class="text-sm text-[#737373]">Pembayaran penuh atau sebagian dengan alokasi FIFO.</p></div><button id="open-payment" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-xl font-semibold">Catat Pembayaran</button></header>
+<p id="payments-message" role="status" class="p-3 rounded-xl bg-white border border-[#E8E1D8]">Memuat pembayaran…</p>
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4"><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Pembayaran Selesai</p><p id="payment-gross" class="text-3xl font-bold mt-2">Rp0</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Reversal Selesai</p><p id="payment-reversed" class="text-3xl font-bold mt-2">Rp0</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Pembayaran Bersih</p><p id="payment-net" class="text-3xl font-bold mt-2">Rp0</p></article></section>
+<section id="reversal-drafts-section" class="bg-white border border-[#E8E1D8] rounded-xl overflow-hidden" hidden><h2 class="p-5 font-bold border-b border-[#E8E1D8]">Draf Reversal yang Perlu Dilanjutkan</h2><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-[#F6F0E7]"><th class="p-4 text-sm">Tanggal</th><th class="p-4 text-sm">Jenis</th><th class="p-4 text-sm text-right">Jumlah</th><th class="p-4 text-sm">Aksi</th></tr></thead><tbody id="reversal-draft-rows"></tbody></table></div></section>
+<section class="bg-white border border-[#E8E1D8] rounded-xl overflow-hidden"><h2 class="p-5 font-bold border-b border-[#E8E1D8]">Riwayat Pembayaran</h2><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-[#F6F0E7]"><th class="p-4 text-sm">Tanggal</th><th class="p-4 text-sm">Petani</th><th class="p-4 text-sm text-right">Jumlah</th><th class="p-4 text-sm">Metode</th><th class="p-4 text-sm">Status</th><th class="p-4 text-sm">Aksi</th></tr></thead><tbody id="payment-rows"></tbody></table></div><p id="payment-empty" class="p-8 text-center text-[#737373]" hidden>Belum ada pembayaran tercatat.</p></section></div></main><dialog id="payment-dialog" class="w-[92vw] max-w-lg rounded-xl p-0 bg-white border border-[#E8E1D8]"><form id="payment-form" class="p-5 flex flex-col gap-4"><h2 class="text-xl font-bold">Catat Pembayaran</h2><label class="flex flex-col gap-1 text-sm font-semibold">Petani<select id="payment-farmer" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></select></label><label class="flex flex-col gap-1 text-sm font-semibold">Tanggal<input id="payment-date" type="date" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><label class="flex flex-col gap-1 text-sm font-semibold">Jumlah (Rp)<input id="payment-amount" type="number" min="1" step="1" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><label class="flex flex-col gap-1 text-sm font-semibold">Metode<select id="payment-method" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"><option value="cash">Tunai</option><option value="bank_transfer">Transfer Bank</option><option value="e_wallet">E-Wallet</option></select></label><p id="payment-error" hidden class="p-3 rounded-lg bg-[#FFEDEA] text-[#690005]"></p><div class="flex justify-end gap-2"><button id="close-payment" type="button" class="min-h-12 px-5 border rounded-lg">Batal</button><button type="submit" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-lg">Simpan &amp; Alokasikan</button></div></form></dialog>
+<dialog id="reversal-dialog" class="w-[92vw] max-w-lg rounded-xl p-0 bg-white border border-[#E8E1D8]"><form id="reversal-form" class="p-5 flex flex-col gap-4"><h2 class="text-xl font-bold">Reversal Pembayaran</h2><input id="reversal-payment-id" type="hidden"><label class="flex flex-col gap-1 text-sm font-semibold">Tanggal<input id="reversal-date" type="date" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><label class="flex flex-col gap-1 text-sm font-semibold">Jumlah (Rp)<input id="reversal-amount" type="number" min="1" step="1" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><label class="flex flex-col gap-1 text-sm font-semibold">Jenis<select id="reversal-kind" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"><option value="funds_returned">Pengembalian Dana</option><option value="record_correction">Koreksi Catatan</option></select></label><label class="flex flex-col gap-1 text-sm font-semibold">Metode Pengembalian<select id="reversal-method" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"><option value="cash">Tunai</option><option value="bank_transfer">Transfer Bank</option><option value="e_wallet">E-Wallet</option></select></label><label class="flex flex-col gap-1 text-sm font-semibold">Alasan wajib<input id="reversal-reason" type="text" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><p id="reversal-error" hidden class="p-3 rounded-lg bg-[#FFEDEA] text-[#690005]"></p><div class="flex justify-end gap-2"><button id="close-reversal" type="button" class="min-h-12 px-5 border rounded-lg">Batal</button><button type="submit" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-lg">Proses Reversal</button></div></form></dialog>
+<script src="../../assets/app-shell.js"></script>
+<script>
+/* global DedySupabase, DedyPaymentObligations */
+(function(){
+ const paymentForm=document.getElementById('payment-form');
+ const reversalForm=document.getElementById('reversal-form');
+ const paymentSubmit=paymentForm.querySelector('button[type="submit"]');
+ const reversalSubmit=reversalForm.querySelector('button[type="submit"]');
+ let currentPayments=[];
+ let currentReversals=[];
+ let paymentAllocations=[];
+ let allocationReversals=[];
+ let activePaymentDraftId=null;
+ let activeReversalDraftId=null;
+ let paymentSubmissionKey=crypto.randomUUID();
+ let reversalSubmissionKey=crypto.randomUUID();
+ const reversalPlans=new Map();
+ let paymentSaving=false;
+ let reversalSaving=false;
+
+ function rupiah(v){return DedyPaymentObligations.formatRupiah(v);}
+ function lockPaymentForm(locked){
+  ['payment-farmer','payment-date','payment-amount','payment-method'].forEach(function(id){document.getElementById(id).disabled=locked;});
+ }
+ function resetPaymentForm(){
+  paymentForm.reset();lockPaymentForm(false);activePaymentDraftId=null;paymentSubmissionKey=crypto.randomUUID();
+ }
+ function resetReversalForm(){
+  reversalForm.reset();activeReversalDraftId=null;reversalSubmissionKey=crypto.randomUUID();
+  ['reversal-payment-id','reversal-date','reversal-amount','reversal-kind','reversal-method','reversal-reason'].forEach(function(id){document.getElementById(id).disabled=false;});
+ }
+ async function completePayment(paymentId){
+  const result=await DedySupabase.client.rpc('complete_farmer_payment',{p_payment_id:paymentId});
+  if(result.error)throw result.error;
+  await load();
+ }
+ function createReversalPlan(paymentId,amount){
+  const allocations=paymentAllocations.filter(function(row){return row.payment_id===paymentId;});
+  const allocationIds=allocations.map(function(row){return row.id;});
+  const reversed=allocationReversals.filter(function(row){return allocationIds.includes(row.allocation_id);});
+  let remaining=amount;const ids=[];const amounts=[];
+  for(const allocation of allocations){
+   if(remaining<=0)break;
+   const already=reversed.filter(function(row){return row.allocation_id===allocation.id;}).reduce(function(total,row){return total+Number(row.amount_idr||0);},0);
+   const available=Math.max(0,Number(allocation.amount_idr||0)-already);
+   if(available<=0)continue;
+   const take=Math.min(remaining,available);ids.push(allocation.id);amounts.push(take);remaining-=take;
+  }
+  if(remaining!==0)throw new Error('Jumlah reversal melebihi alokasi pembayaran yang tersedia.');
+  return {ids:ids,amounts:amounts};
+ }
+ async function completeReversal(reversalId,paymentId,amount){
+  let plan=reversalPlans.get(reversalId);
+  if(!plan){plan=createReversalPlan(paymentId,Number(amount));reversalPlans.set(reversalId,plan);}
+  const result=await DedySupabase.client.rpc('complete_farmer_payment_reversal',{
+   p_reversal_id:reversalId,p_allocation_ids:plan.ids,p_amounts:plan.amounts
+  });
+  if(result.error)throw result.error;
+  reversalPlans.delete(reversalId);activeReversalDraftId=null;
+  await load();
+ }
+ async function load(){
+  const message=document.getElementById('payments-message');
+  try{
+   const auth=await DedySupabase.requireSession('../login/index.html');if(!auth)return;
+   const [farmers,payments,reversals,allocations,allocationReversalRows,harvests,balances]=await Promise.all([
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmers').select('id,name,is_active').order('name')),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmer_payments').select('id,farmer_id,payment_date,amount_idr,payment_method,status,idempotency_key').order('payment_date',{ascending:false})),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmer_payment_reversals').select('id,payment_id,amount_idr,status,reversal_kind,reversal_date,payment_method,reason,idempotency_key')),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmer_payment_allocations').select('id,payment_id,harvest_id,amount_idr').order('created_at',{ascending:true}).order('id',{ascending:true})),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmer_payment_allocation_reversals').select('id,reversal_id,allocation_id,amount_idr').order('id',{ascending:true})),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('harvests').select('id,farmer_id,harvest_date,weight_kg,price_per_kg_idr').eq('status','recorded')),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('harvest_balances_with_outstanding').select('harvest_id,farmer_id,harvest_date,stock_effective_at,adjusted_payable_idr,net_paid_idr,outstanding_idr'))
+   ]);
+   const farmerMap=new Map(farmers.data.map(function(row){return [row.id,row.name];}));
+   currentPayments=payments.data;currentReversals=reversals.data;
+   paymentAllocations=allocations.data;allocationReversals=allocationReversalRows.data;
+   const farmerSelect=document.getElementById('payment-farmer');farmerSelect.textContent='';
+   farmers.data.forEach(function(farmer){const option=document.createElement('option');option.value=farmer.id;option.textContent=farmer.name;farmerSelect.appendChild(option);});
+   const completed=currentPayments.filter(function(row){return row.status==='completed';});
+   const gross=completed.reduce(function(total,row){return total+Number(row.amount_idr||0);},0);
+   const reversed=currentReversals.filter(function(row){return row.status==='completed';}).reduce(function(total,row){return total+Number(row.amount_idr||0);},0);
+   document.getElementById('payment-gross').textContent=rupiah(gross);
+   document.getElementById('payment-reversed').textContent=rupiah(reversed);
+   document.getElementById('payment-net').textContent=rupiah(gross-reversed);
+   window.DedyPaymentObligations.render(farmers.data,harvests.data,balances.data);
+   const rows=document.getElementById('payment-rows');rows.textContent='';
+   document.getElementById('payment-empty').hidden=currentPayments.length>0;
+   currentPayments.forEach(function(payment){
+    const tr=document.createElement('tr');tr.className='border-t border-[#E8E1D8]';
+    tr.innerHTML='<td class="p-4"></td><td class="p-4"></td><td class="p-4 text-right"></td><td class="p-4"></td><td class="p-4"></td><td class="p-4 text-right"></td>';
+    tr.children[0].textContent=payment.payment_date||'-';
+    tr.children[1].textContent=farmerMap.get(payment.farmer_id)||'-';
+    tr.children[2].textContent=rupiah(payment.amount_idr);
+    tr.children[3].textContent=payment.payment_method==='bank_transfer'?'Transfer Bank':payment.payment_method==='e_wallet'?'E-Wallet':'Tunai';
+    tr.children[4].textContent=payment.status==='completed'?'Selesai':payment.status==='draft'?'Draf':'Dibatalkan';
+    if(payment.status==='completed'){
+     const button=document.createElement('button');button.type='button';button.className='min-h-10 px-3 border rounded-lg';button.textContent='Reversal';
+     button.addEventListener('click',function(){openReversal(payment.id);});tr.children[5].appendChild(button);
+    }else if(payment.status==='draft'){
+     const button=document.createElement('button');button.type='button';button.className='min-h-10 px-3 border rounded-lg';button.textContent='Lanjutkan';
+     button.addEventListener('click',async function(){button.disabled=true;try{await completePayment(payment.id);}catch(error){button.disabled=false;message.textContent=error.message||'Pembayaran draf tidak dapat diselesaikan.';}});
+     tr.children[5].appendChild(button);
+    }
+    rows.appendChild(tr);
+   });
+   const reversalBody=document.getElementById('reversal-draft-rows');reversalBody.textContent='';
+   const reversalDrafts=currentReversals.filter(function(row){return row.status==='draft';});
+   document.getElementById('reversal-drafts-section').hidden=reversalDrafts.length===0;
+   reversalDrafts.forEach(function(reversal){
+    const tr=document.createElement('tr');tr.className='border-t border-[#E8E1D8]';
+    const date=document.createElement('td');date.className='p-4';date.textContent=reversal.reversal_date||'-';
+    const kind=document.createElement('td');kind.className='p-4';kind.textContent=reversal.reversal_kind==='funds_returned'?'Pengembalian Dana':'Koreksi Catatan';
+    const amount=document.createElement('td');amount.className='p-4 text-right';amount.textContent=rupiah(reversal.amount_idr);
+    const action=document.createElement('td');action.className='p-4';
+    const button=document.createElement('button');button.type='button';button.className='min-h-10 px-3 border rounded-lg';button.textContent='Lanjutkan';
+    button.addEventListener('click',async function(){button.disabled=true;try{await completeReversal(reversal.id,reversal.payment_id,reversal.amount_idr);}catch(error){button.disabled=false;message.textContent=error.message||'Draf reversal tidak dapat diselesaikan.';}});
+    action.appendChild(button);tr.append(date,kind,amount,action);reversalBody.appendChild(tr);
+   });
+   message.textContent='Pembayaran dimuat dari Supabase.';
+  }catch(error){message.textContent=error.message||'Pembayaran tidak dapat dimuat.';}
+ }
+ function openReversal(paymentId){resetReversalForm();document.getElementById('reversal-payment-id').value=paymentId;document.getElementById('reversal-dialog').showModal();}
+ document.getElementById('open-payment').addEventListener('click',function(){resetPaymentForm();document.getElementById('payment-dialog').showModal();});
+ document.getElementById('close-payment').addEventListener('click',function(){document.getElementById('payment-dialog').close();resetPaymentForm();});
+ document.getElementById('close-reversal').addEventListener('click',function(){document.getElementById('reversal-dialog').close();resetReversalForm();});
+ paymentForm.addEventListener('submit',async function(event){
+  event.preventDefault();const error=document.getElementById('payment-error');error.hidden=true;
+  if(paymentSaving)return;paymentSaving=true;paymentSubmit.disabled=true;
+  try{
+   if(!activePaymentDraftId){
+    const draft=await DedySupabase.client.rpc('create_draft_farmer_payment',{
+     p_farmer_id:document.getElementById('payment-farmer').value,
+     p_payment_date:document.getElementById('payment-date').value,
+     p_amount_idr:Number(document.getElementById('payment-amount').value),
+     p_payment_method:document.getElementById('payment-method').value,
+     p_notes:null,p_idempotency_key:paymentSubmissionKey
+    });
+    if(draft.error)throw draft.error;
+    activePaymentDraftId=draft.data;lockPaymentForm(true);
+   }
+   await completePayment(activePaymentDraftId);
+   document.getElementById('payment-dialog').close();resetPaymentForm();
+  }catch(err){error.textContent=err.message||'Pembayaran gagal disimpan.';error.hidden=false;await load();}
+  finally{paymentSaving=false;paymentSubmit.disabled=false;}
+ });
+ reversalForm.addEventListener('submit',async function(event){
+  event.preventDefault();const error=document.getElementById('reversal-error');error.hidden=true;
+  if(reversalSaving)return;reversalSaving=true;reversalSubmit.disabled=true;
+  try{
+   const paymentId=document.getElementById('reversal-payment-id').value;
+   const amount=Number(document.getElementById('reversal-amount').value);
+   if(!activeReversalDraftId){
+    const kind=document.getElementById('reversal-kind').value;
+    const method=kind==='record_correction'?null:document.getElementById('reversal-method').value;
+    const draft=await DedySupabase.client.rpc('create_draft_farmer_payment_reversal',{
+     p_payment_id:paymentId,p_reversal_date:document.getElementById('reversal-date').value,
+     p_amount_idr:amount,p_reversal_kind:kind,p_payment_method:method,
+     p_reason:document.getElementById('reversal-reason').value.trim(),p_idempotency_key:reversalSubmissionKey
+    });
+    if(draft.error)throw draft.error;
+    activeReversalDraftId=draft.data;
+    ['reversal-payment-id','reversal-date','reversal-amount','reversal-kind','reversal-method','reversal-reason'].forEach(function(id){document.getElementById(id).disabled=true;});
+   }
+   await completeReversal(activeReversalDraftId,paymentId,amount);
+   document.getElementById('reversal-dialog').close();resetReversalForm();
+  }catch(err){error.textContent=err.message||'Reversal gagal diproses.';error.hidden=false;await load();}
+  finally{reversalSaving=false;reversalSubmit.disabled=false;}
+ });
+ load();
+})();
+</script></body></html>

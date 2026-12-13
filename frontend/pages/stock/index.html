@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stok Stroberi - Dedy Strobery Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>globalThis.tailwind=globalThis.tailwind||{};</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script src="../../assets/vendor/supabase.js"></script><script src="../../assets/supabase-client.js"></script><script src="../../assets/data-utils.js"></script>
+  <style>
+    [hidden]{display:none!important}.material-symbols-outlined{font-family:"Material Symbols Outlined";font-size:20px;line-height:1}
+  </style>
+  <link rel="stylesheet" href="../../assets/app-shell.css">
+</head>
+<body data-dsm-page="stock" data-dsm-active-page="stock" data-dsm-title="Stok Stroberi" class="dsm-app-body"><main class="dsm-page-content">
+    <div class="max-w-6xl mx-auto flex flex-col gap-6">
+      <header class="flex flex-col sm:flex-row justify-between gap-4">
+        <div><h1 class="text-2xl font-bold">Stok Stroberi</h1><p class="text-sm text-[#737373]">Saldo operasional dan riwayat mutasi stok.</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="open-opening" hidden class="min-h-12 px-5 border border-[#CBC6BD] bg-white rounded-xl font-semibold">Catat Stok Pembuka</button>
+          <button id="open-adjust" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-xl font-semibold">Sesuaikan Stok</button>
+        </div>
+      </header>
+      <p id="stock-message" role="status" class="p-3 rounded-xl bg-white border border-[#E8E1D8]">Memuat stok…</p>
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Stok Tersedia</p><p id="stock-current" class="text-3xl font-bold mt-2">Memuat…</p></article>
+        <article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Panen Tercatat</p><p id="stock-harvest" class="text-3xl font-bold mt-2 text-[#2E7D4F]">0,00 kg</p></article>
+        <article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Penyesuaian Bersih</p><p id="stock-adjustments" class="text-3xl font-bold mt-2">0,00 kg</p></article>
+      </section>
+      <section id="stock-drafts-section" class="bg-white border border-[#E8E1D8] rounded-xl overflow-hidden" hidden>
+        <h2 class="p-5 font-bold border-b border-[#E8E1D8]">Draf Stok yang Perlu Ditinjau</h2>
+        <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-[#F6F0E7]"><th class="p-4 text-sm">Tanggal</th><th class="p-4 text-sm">Jenis</th><th class="p-4 text-sm text-right">Jumlah</th><th class="p-4 text-sm">Referensi</th><th class="p-4 text-sm">Aksi</th></tr></thead><tbody id="stock-draft-rows"></tbody></table></div>
+      </section>
+      <section class="bg-white border border-[#E8E1D8] rounded-xl overflow-hidden">
+        <h2 class="p-5 font-bold border-b border-[#E8E1D8]">Riwayat Mutasi Stok</h2>
+        <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-[#F6F0E7]"><th class="p-4 text-sm">Waktu</th><th class="p-4 text-sm">Jenis</th><th class="p-4 text-sm text-right">Perubahan</th><th class="p-4 text-sm">Alasan</th></tr></thead><tbody id="stock-rows"></tbody></table></div>
+        <p id="stock-empty" class="p-8 text-center text-[#737373]" hidden>Belum ada mutasi stok tercatat.</p>
+      </section>
+    </div>
+  </main>
+<dialog id="adjust-dialog" class="w-[92vw] max-w-lg rounded-xl p-0 bg-white border border-[#E8E1D8]">
+  <form id="adjust-form" class="p-5 flex flex-col gap-4">
+    <h2 id="adjust-title" class="text-xl font-bold">Penyesuaian Stok</h2>
+    <p id="adjust-responsible" class="text-sm text-[#737373]">Pelaku akan dicatat dari akun aktif.</p>
+    <label class="flex flex-col gap-1 text-sm font-semibold">Arah<select id="adjust-direction" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"><option value="in">Penambahan</option><option value="out">Pengurangan</option></select></label>
+    <label class="flex flex-col gap-1 text-sm font-semibold">Jumlah (kg)<input id="adjust-qty" type="number" min="0.01" step="0.01" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+    <label class="flex flex-col gap-1 text-sm font-semibold">Tanggal aktual<input id="adjust-date" type="date" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+    <label class="flex flex-col gap-1 text-sm font-semibold">Waktu aktual (WIB)<input id="adjust-time" type="time" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+    <label class="flex flex-col gap-1 text-sm font-semibold">Alasan atau referensi wajib<input id="adjust-reason" type="text" maxlength="200" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>
+    <p id="adjust-error" hidden class="p-3 rounded-lg bg-[#FFEDEA] text-[#690005]"></p>
+    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2"><button id="close-adjust" type="button" class="min-h-12 px-5 border rounded-lg">Batal</button><button type="submit" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-lg">Simpan</button></div>
+  </form>
+</dialog>
+<script src="../../assets/app-shell.js"></script>
+<script>
+/* global DedySupabase */
+(function(){
+  const dialog=document.getElementById('adjust-dialog');
+  const form=document.getElementById('adjust-form');
+  const dateInput=document.getElementById('adjust-date');
+  const timeInput=document.getElementById('adjust-time');
+  const reasonInput=document.getElementById('adjust-reason');
+  const directionInput=document.getElementById('adjust-direction');
+  const submitButton=form.querySelector('button[type="submit"]');
+  let activeDraftId=null;
+  let openingMode=false;
+  let isSaving=false;
+  let activeProfile=null;
+  let currentDraftRows=[];
+  function businessDateNow(){return window.DedyDataUtils.businessDateJakarta(new Date());}
+
+  function kg(v){return (Number(v)||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg';}
+  function showFormError(error){
+    const errorEl=document.getElementById('adjust-error');
+    errorEl.textContent=error.message||'Penyesuaian gagal disimpan.';
+    errorEl.hidden=false;
+  }
+  function resetForm(){
+    form.reset();
+    activeDraftId=null;
+    openingMode=false;
+    dateInput.disabled=false;
+    directionInput.disabled=false;
+    document.getElementById('adjust-qty').disabled=false;
+    reasonInput.disabled=false;
+    directionInput.value='in';
+    document.getElementById('adjust-title').textContent='Penyesuaian Stok';
+    document.getElementById('adjust-responsible').textContent='Pelaku akan dicatat dari akun aktif.';
+    document.getElementById('adjust-error').hidden=true;
+  }
+  function openNewAdjustment(isOpening){
+    resetForm();
+    openingMode=isOpening;
+    document.getElementById('adjust-title').textContent=isOpening?'Catat Stok Pembuka':'Penyesuaian Stok';
+    directionInput.value='in';
+    directionInput.disabled=isOpening;
+    reasonInput.placeholder=isOpening?'Contoh: referensi lembar hitung fisik':'Alasan atau referensi';
+    document.getElementById('adjust-responsible').textContent='Penanggung jawab yang tercatat: '+(activeProfile&&activeProfile.display_name||'akun aktif');
+    dialog.showModal();
+  }
+  function resumeDraft(row){
+    resetForm();
+    activeDraftId=row.id;
+    openingMode=row.reason==='opening_balance';
+    document.getElementById('adjust-title').textContent=openingMode?'Lanjutkan Draf Stok Pembuka':'Lanjutkan Draf Penyesuaian';
+    document.getElementById('adjust-responsible').textContent='Penanggung jawab yang tercatat: '+(activeProfile&&activeProfile.display_name||'akun aktif');
+    directionInput.value=row.direction;
+    directionInput.disabled=openingMode;
+    dateInput.value=row.movement_date;
+    dateInput.disabled=true;
+    document.getElementById('adjust-qty').value=row.quantity_kg;
+    reasonInput.value=row.notes||'';
+    document.getElementById('adjust-qty').disabled=true;
+    reasonInput.disabled=true;
+    reasonInput.placeholder=openingMode?'Referensi hitung fisik wajib':'Alasan atau referensi';
+    dialog.showModal();
+  }
+  function formatTime(value){
+    return value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
+  }
+  function actionButton(label,action,id,classes){
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.action=action;
+    button.dataset.id=id;
+    button.className=classes;
+    button.textContent=label;
+    return button;
+  }
+  async function load(){
+    const message=document.getElementById('stock-message');
+    try{
+      const auth=await DedySupabase.requireSession('../login/index.html');
+      if(!auth)return;
+      activeProfile=auth.profile;
+      document.getElementById('adjust-responsible').textContent='Penanggung jawab yang tercatat: '+(activeProfile.display_name||'akun aktif');
+      const [asOf,harvests,adjustments,sales]=await Promise.all([
+        DedySupabase.client.rpc('stock_as_of',{p_business_date:businessDateNow()}),
+        window.DedyDataUtils.fetchAll(DedySupabase.client.from('harvests').select('id,weight_kg,status,stock_effective_at,stock_event_order').eq('status','recorded')),
+        window.DedyDataUtils.fetchAll(DedySupabase.client.from('inventory_adjustments').select('id,movement_date,direction,quantity_kg,status,reason,notes,stock_effective_at,stock_event_order').in('status',['draft','posted'])),
+        window.DedyDataUtils.fetchAll(DedySupabase.client.from('sales').select('id,quantity_kg,status,stock_effective_at,stock_event_order').eq('status','completed'))
+      ]);
+      if(asOf.error) throw asOf.error;
+      document.getElementById('stock-current').textContent=asOf.data==null?'Belum ada stok pembuka':kg(asOf.data);
+      document.getElementById('stock-harvest').textContent=kg(harvests.data.reduce((n,r)=>n+Number(r.weight_kg||0),0));
+      const allAdjustments=adjustments.data;
+      const postedAdjustments=allAdjustments.filter(function(row){return row.status==='posted';});
+      const drafts=allAdjustments.filter(function(row){return row.status==='draft';});
+      currentDraftRows=drafts;
+      const net=postedAdjustments.filter(function(row){return row.reason!=='opening_balance';}).reduce((n,r)=>n+(r.direction==='in'?Number(r.quantity_kg): -Number(r.quantity_kg)),0);
+      document.getElementById('stock-adjustments').textContent=kg(net);
+      const rows=[];
+      harvests.data.forEach(r=>rows.push({effectiveAt:r.stock_effective_at,stockEventOrder:r.stock_event_order,type:'Panen',delta:Number(r.weight_kg||0),reason:'Hasil panen'}));
+      sales.data.forEach(r=>rows.push({effectiveAt:r.stock_effective_at,stockEventOrder:r.stock_event_order,type:'Penjualan',delta:-Number(r.quantity_kg||0),reason:'Serah terima penjualan'}));
+      postedAdjustments.forEach(r=>rows.push({effectiveAt:r.stock_effective_at,stockEventOrder:r.stock_event_order,type:r.reason==='opening_balance'?'Stok pembuka':'Penyesuaian',delta:r.direction==='in'?Number(r.quantity_kg): -Number(r.quantity_kg),reason:r.notes||r.reason}));
+      const tbody=document.getElementById('stock-rows');
+      tbody.textContent='';
+      document.getElementById('stock-empty').hidden=rows.length>0;
+      rows.sort((a,b)=>window.DedyDataUtils.compareStockEvents(b,a)).forEach(r=>{
+        const tr=document.createElement('tr');tr.className='border-t border-[#E8E1D8]';
+        tr.innerHTML='<td class="p-4 text-sm"></td><td class="p-4 text-sm"></td><td class="p-4 text-sm text-right tabular-nums"></td><td class="p-4 text-sm"></td>';
+        tr.children[0].textContent=formatTime(r.effectiveAt);
+        tr.children[1].textContent=r.type;tr.children[2].textContent=(r.delta>=0?'+':'')+kg(r.delta);tr.children[3].textContent=r.reason;tbody.appendChild(tr);
+      });
+      const draftBody=document.getElementById('stock-draft-rows');
+      draftBody.textContent='';
+      document.getElementById('stock-drafts-section').hidden=drafts.length===0;
+      drafts.forEach(function(row){
+        const tr=document.createElement('tr');tr.className='border-t border-[#E8E1D8]';
+        const dateCell=document.createElement('td');dateCell.className='p-4 text-sm';dateCell.textContent=row.movement_date;
+        const typeCell=document.createElement('td');typeCell.className='p-4 text-sm';typeCell.textContent=row.reason==='opening_balance'?'Stok pembuka':'Penyesuaian';
+        const quantityCell=document.createElement('td');quantityCell.className='p-4 text-sm text-right';quantityCell.textContent=(row.direction==='in'?'+':'-')+kg(row.quantity_kg);
+        const reasonCell=document.createElement('td');reasonCell.className='p-4 text-sm';reasonCell.textContent=row.notes||'-';
+        const actionCell=document.createElement('td');actionCell.className='p-4 text-sm whitespace-nowrap';
+        actionCell.appendChild(actionButton('Lanjutkan','resume',row.id,'px-3 py-2 text-[#680014] font-semibold'));
+        actionCell.appendChild(actionButton('Batalkan draf','void',row.id,'px-3 py-2 text-[#737373]'));
+        tr.append(dateCell,typeCell,quantityCell,reasonCell,actionCell);draftBody.appendChild(tr);
+      });
+      const hasOpening=allAdjustments.some(function(row){return row.reason==='opening_balance'&&row.status!=='voided';});
+      document.getElementById('open-opening').hidden=hasOpening;
+      message.textContent='Stok dimuat dari Supabase.';
+    }catch(error){message.textContent=error.message||'Stok tidak dapat dimuat.';}
+  }
+  document.getElementById('open-adjust').addEventListener('click',function(){openNewAdjustment(false);});
+  document.getElementById('open-opening').addEventListener('click',function(){openNewAdjustment(true);});
+  document.getElementById('close-adjust').addEventListener('click',function(){dialog.close();});
+  document.getElementById('stock-draft-rows').addEventListener('click',async function(event){
+    const button=event.target.closest('button[data-action]');
+    if(!button)return;
+    if(button.dataset.action==='resume'){
+      const row=currentDraftRows.find(function(item){return item.id===button.dataset.id;});
+      if(row)resumeDraft(row);
+      return;
+    }
+    if(button.dataset.action==='void'){
+      const reason=window.prompt('Masukkan alasan pembatalan draf:');
+      if(reason===null)return;
+      if(!reason.trim()){window.alert('Alasan pembatalan wajib diisi.');return;}
+      button.disabled=true;
+      try{
+        const result=await DedySupabase.client.rpc('void_inventory_adjustment',{p_adjustment_id:button.dataset.id,p_reason:reason.trim()});
+        if(result.error)throw result.error;
+        await load();
+      }catch(error){button.disabled=false;window.alert(error.message||'Draf tidak dapat dibatalkan.');}
+    }
+  });
+  document.getElementById('adjust-form').addEventListener('submit',async function(e){
+    e.preventDefault();
+    const errorEl=document.getElementById('adjust-error');
+    errorEl.hidden=true;
+    if(isSaving)return;
+    isSaving=true;submitButton.disabled=true;
+    try{
+      const direction=document.getElementById('adjust-direction').value;
+      const quantity=Number(document.getElementById('adjust-qty').value);
+      const reason=document.getElementById('adjust-reason').value.trim();
+      const movementDate=dateInput.value;
+      const time=timeInput.value;
+      if(!(quantity>0)||!reason) throw new Error('Jumlah dan alasan atau referensi wajib diisi.');
+      if(!movementDate||!time) throw new Error('Tanggal dan waktu aktual wajib diisi.');
+      const effective=new Date(movementDate+'T'+time+':00+07:00');
+      if(Number.isNaN(effective.getTime()))throw new Error('Tanggal atau waktu aktual tidak valid.');
+      if(effective.getTime()>Date.now())throw new Error('Waktu aktual tidak boleh di masa depan.');
+      const effectiveIso=effective.toISOString();
+      if(openingMode&&movementDate>businessDateNow())throw new Error('Tanggal hitung fisik tidak boleh di masa depan.');
+      if(!activeDraftId){
+        const draft=await DedySupabase.client.rpc('create_draft_inventory_adjustment',{
+          p_movement_date:movementDate,
+          p_direction:direction,
+          p_reason:openingMode?'opening_balance':'correction',
+          p_quantity_kg:quantity,
+          p_stock_effective_at:effectiveIso,
+          p_notes:reason
+        });
+        if(draft.error) throw draft.error;
+        activeDraftId=draft.data;
+        dateInput.disabled=true;
+        directionInput.disabled=true;
+        document.getElementById('adjust-qty').disabled=true;
+        reasonInput.disabled=true;
+      }
+      const posted=await DedySupabase.client.rpc('post_inventory_adjustment',{
+        p_adjustment_id:activeDraftId,
+        p_confirmed_stock_effective_at:effectiveIso
+      });
+      if(posted.error) throw posted.error;
+      dialog.close();
+      resetForm();
+      await load();
+    }catch(error){
+      showFormError(error);
+      if(activeDraftId){
+        document.getElementById('adjust-qty').disabled=true;
+        reasonInput.disabled=true;
+      }
+      await load();
+    }
+    finally{isSaving=false;submitButton.disabled=false;}
+  });
+  load();
+})();
+</script>
+</body></html>

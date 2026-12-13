@@ -1,10 +1,10 @@
 # Supabase Database Plan
 
-**Status:** Planning summary aligned to the canonical [DATABASE_TECHNICAL_SPECIFICATION.md](./DATABASE_TECHNICAL_SPECIFICATION.md). If wording differs, the technical specification is authoritative. This is documentation only; no Supabase project was accessed and no database objects or migrations were created.
+**Status:** Historical planning summary aligned to the canonical [DATABASE_TECHNICAL_SPECIFICATION.md](./DATABASE_TECHNICAL_SPECIFICATION.md). It describes the pre-implementation state; migrations now exist under `../../supabase/migrations/`. Use the migrations and current root README for implementation status.
 
-## 1. Scope and current prototype data
+## 1. Scope and prototype data at the time of planning
 
-The project contains four standalone HTML screens using vanilla JavaScript, Tailwind from a CDN, and browser `localStorage`. No screen currently connects to Supabase.
+At the time of planning, the project contained four standalone HTML screens using vanilla JavaScript, Tailwind from a CDN, and browser `localStorage`; no screen connected to Supabase. The descriptions in this section are historical, not the current application inventory.
 
 | Screen | Current data and behavior |
 |---|---|
@@ -13,7 +13,7 @@ The project contains four standalone HTML screens using vanilla JavaScript, Tail
 | Data Petani | Farmer ID, name, phone, and address; add, edit, delete, and search currently use `localStorage`. |
 | Input Panen | Farmer name, harvest date, weight, price per kg, and a calculated payment preview. Submitted samples store farmer name, date, weight, and total in `localStorage`. |
 
-There are no Sales, Employees, or Payroll screens yet. Their tables below are proposed data foundations, not existing workflows. The Stitch design system's warm cream/white surfaces, strawberry-red and leaf-green accents, readable Inter typography, and responsive layouts remain unchanged by this database plan.
+At that time there were no Sales, Employees, or Payroll screens. The database and application have since advanced; consult the current migrations and root README for implemented modules. The Stitch design system's warm cream/white surfaces, strawberry-red and leaf-green accents, readable Inter typography, and responsive layouts remain the design reference.
 
 The dashboard's 45 kg is prototype data, **not an approved opening balance**. Do not seed that amount. Physically confirm actual on-hand stock and record the confirmed amount as the opening stock event before go-live.
 

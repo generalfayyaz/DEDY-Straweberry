@@ -1,6 +1,14 @@
 # Dedy Strobery Manager — Database Technical Specification
 
-**Status:** Canonical proposed technical specification. It supersedes conflicting technical details in `SUPABASE_DATABASE_PLAN.md`. This is documentation, not executable SQL. No Supabase project was accessed and no database objects were created.
+**Status:** Canonical pre-implementation design baseline. It supersedes conflicting technical details in `SUPABASE_DATABASE_PLAN.md`; it is not the as-built schema. SQL migrations now exist under `../../supabase/migrations/`. This document preserves business rules and design intent; verify implemented behavior against the migrations.
+
+## Decision classification
+
+- **Confirmed project decision:** Approved business rule.
+- **Awaiting formal business approval:** A recognized topic whose exact implementation rule is not yet approved.
+- **Unresolved business decision:** No approved rule; do not infer or implement.
+- **Operational detail at go-live:** A measured fact or local assignment collected at go-live.
+- **Technical design item:** A database implementation choice governed by a confirmed business rule and requiring Stage A review.
 
 ## 1. Scope and approved business direction
 
@@ -10,17 +18,20 @@ The current Login, Dashboard, Data Petani, and Input Panen screens are prototype
 
 ### Confirmed
 
-- Bu Tuti is the initial application user with the manager role. Additional staff accounts are planned; their roles and permissions are not yet defined.
+- Bu Tuti and Pak Dedi have separate application accounts. Bu Tuti is the initial application user with the manager role. Pak Dedi has limited named permissions and no general-manager access.
+- Additional staff accounts are planned; their exact roles and permissions remain to be formally approved.
 - Account creation is invitation/trusted creation only; public sign-up is disabled.
 - Actual farmer payments must be recorded, including partial payments.
 - Physically count opening stock at go-live; the prototype's 45 kg is not real stock. Use the opening count only for the operational ledger and keep historical transactions separately.
-- Harvest prices are stored per harvest; individual harvest prices may differ. Rp35.000/kg is the proposed starting default, pending confirmation. Future default-price changes require both Bu Tuti and Pak Dedi and do not alter historical harvest prices.
-- Harvest weight/price corrections are allowed before payment allocation. After a partial payment, corrections use separate financial adjustments.
+- Historical transactions are permitted with backdated event dates and times. Unknown actual times require manager review; never invent or silently substitute a timestamp.
+- Harvest prices are stored per harvest; individual harvest prices may differ. Rp35,000/kg is the selected starting default. Future default-price changes require both Bu Tuti and Pak Dedi and do not alter historical harvest prices.
+- Bu Tuti alone may correct unpaid harvest weight/price records before payment allocation. Paid harvest corrections use separate financial adjustments.
 - Farmer payment methods are cash, bank transfer, and e-wallet. Payment allocation is automatic FIFO. Bu Tuti alone approves farmer-payment reversals; the allowed types are `funds_returned` and `record_correction`.
 - Initial sales are strawberries measured in kilograms.
-- Every sale requires buyer name and phone. Sale payment methods are cash and bank transfer; credit sales require Bu Tuti's approval.
-- Payroll is monthly, based on fixed monthly salary, with one full payment per month; partial salary payments and advances are not part of the approved workflow. Final salary is automatically prorated when an employee leaves.
-- Bu Tuti or Pak Dedi may each authorize a payroll correction; no dual approval is required. Correction records preserve the payroll reference, original amount, corrected amount, mandatory reason, authorizing user, timestamp, and audit history.
+- Every sale requires buyer name and phone. Sale payment methods are cash and bank transfer. Credit sales require Bu Tuti's approval and support installment payments. Credit settlements accept cash and bank transfer only.
+- Payroll is monthly, based on fixed monthly salary, with one full payment per month; partial salary payments and advances are not part of the approved workflow. Final salary is automatically prorated using calendar days when an employee leaves.
+- Payroll corrections are separate positive or negative adjustments. Bu Tuti or Pak Dedi may individually authorize a correction. Salary changes are controlled by Bu Tuti. No separate salary-deduction feature is in the first release.
+- Correction records preserve the payroll reference, original amount, corrected amount or signed adjustment, mandatory reason, authorizing user, timestamp, and audit history.
 - Zero-price harvests and sales are allowed with a mandatory reason.
 - Weight precision is 0.01 kg. Duplicate farmer phone numbers are allowed with a warning.
 - Farmers and employees are archived, not hard-deleted; transaction history is retained.
@@ -36,15 +47,13 @@ The current Login, Dashboard, Data Petani, and Input Panen screens are prototype
 
 ### Pending business and operational rules
 
-- Additional staff roles and permissions.
-- Whether Rp35.000/kg is the approved starting default; until confirmed, require an explicit per-harvest price.
-- Actual opening-stock quantity and count timestamp, to be measured at go-live.
-- Calendar-day versus working-day calculation for final-salary proration.
-- Payroll-correction amount basis and effect on already-paid payroll.
-- Exact credit and partial-sales settlement workflow.
-- Authorization and balance/credit treatment for post-payment harvest financial adjustments.
-- Handling backdated stock events when the actual event time is unknown.
-- Salary source/effective dates, deduction rules, and other not-yet-defined payroll details.
+- **Awaiting formal approval:** Additional staff roles and exact permissions.
+- **Awaiting formal approval:** Post-payment harvest adjustment authority and treatment of adjusted payable below amounts already paid.
+- **Awaiting formal approval:** Credit installment timing, allocation, settlement-ledger structure, and reporting.
+- **Awaiting formal approval:** Salary source/effective dates and the effect of payroll corrections on already-paid payroll.
+- **Operational detail at go-live:** Actual opening-stock quantity and count timestamp.
+- **Operational detail at go-live:** The assigned manager-review route for events with unknown actual times.
+- **Out of first-release scope:** Attendance-based pay and a separate salary-deduction feature are not approved.
 
 ## 2. Final proposed tables and relationships
 
@@ -75,7 +84,7 @@ Maps a Supabase Auth identity to an application profile. Passwords and credentia
 | `can_approve_harvest_price_default_change` | `boolean` | NOT NULL, default `false`; trusted per-user capability for Bu Tuti and Pak Dedi |
 | `created_at` | `timestamptz` | NOT NULL, default database time |
 
-No client insert/update/delete is allowed on profiles. A trusted provisioning process creates the Auth user and profile, assigns Bu Tuti's confirmed `manager` role, and explicitly grants any per-user capabilities. Staff role/permission assignments remain to be designed; a role does not automatically grant named capabilities.
+No client insert/update/delete is allowed on profiles. A trusted provisioning process creates separate Auth users and profiles for Bu Tuti and Pak Dedi, assigns Bu Tuti's confirmed `manager` role, and explicitly grants each user's only the approved per-user capabilities. Pak Dedi receives limited named permissions and no general-manager role/capabilities. Staff role/permission assignments remain to be formally approved; a role does not automatically grant named capabilities.
 
 ### `farmers`
 
@@ -96,7 +105,7 @@ No client insert/update/delete is allowed on profiles. A trusted provisioning pr
 | `farmer_id` | `uuid` | NOT NULL; FK to `farmers.id ON DELETE RESTRICT` |
 | `harvest_date` | `date` | NOT NULL business date |
 | `weight_kg` | `numeric(10,2)` | NOT NULL, `> 0` |
-| `price_per_kg_idr` | `bigint` | NOT NULL, `>= 0`; no database default until the proposed Rp35.000/kg starting value is confirmed; zero requires a nonblank `zero_price_reason` |
+| `price_per_kg_idr` | `bigint` | NOT NULL, `>= 0`; the selected starting default is Rp35,000/kg and may be overridden per harvest; zero requires a nonblank `zero_price_reason` |
 | `zero_price_reason` | `text` | Required and nonblank when `price_per_kg_idr = 0`; otherwise optional |
 | `status` | `text` | NOT NULL; allowed: `recorded`, `voided` |
 | `stock_effective_at` | `timestamptz` | Required when recorded; the instant the fruit became available |
@@ -104,7 +113,7 @@ No client insert/update/delete is allowed on profiles. A trusted provisioning pr
 | `notes` | `text` | Optional |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
-The unit price is captured on each harvest and is not changed by later default-price changes. Rp35.000/kg is the proposed starting default; do not make it an implicit database default until confirmed. Changing an approved default requires separate authenticated approval by Bu Tuti and Pak Dedi and applies only to future harvest entries. Store the request and both distinct approvals; apply the new default only after both approve. Never trust caller-supplied approver IDs or display names. Database calculation: `round(weight_kg * price_per_kg_idr)` IDR. Voiding a harvest is a controlled operation described in section 5.
+The unit price is captured on each harvest and is not changed by later default-price changes. Rp35,000/kg is the selected starting default. An individual harvest may preserve an explicit different price. Changing an approved default requires separate authenticated approval by Bu Tuti and Pak Dedi and applies only to future harvest entries. Store the request and both distinct approvals; apply the new default only after both approve. Never trust caller-supplied approver IDs or display names. Database calculation: `round(weight_kg * price_per_kg_idr)` IDR. Bu Tuti alone may correct an unpaid harvest; a paid harvest correction is a separate financial adjustment. Voiding a harvest is a controlled operation described in section 5.
 
 Before any payment allocation exists, an authorized correction function may update harvest weight/price and must audit before/after values. After a partial payment, do not rewrite the harvest price/weight; create a separate financial adjustment as described below.
 
@@ -121,7 +130,7 @@ Proposed append-only adjustment ledger for correcting a harvest's payable after 
 | `recorded_by_user_id` | `uuid` | NOT NULL; FK to `user_profiles.user_id`, must equal verified `auth.uid()` |
 | `created_at` | `timestamptz` | NOT NULL, database-generated |
 
-Audit every adjustment. `adjusted_payable_idr = base harvest payable + sum(adjustment deltas)`; outstanding is adjusted payable less net farmer payments. The authorization for making these adjustments and the treatment when a downward adjustment would make adjusted payable less than amounts already paid remain pending. Do not allow an adjustment function until those rules are approved.
+Audit every adjustment. `adjusted_payable_idr = base harvest payable + sum(adjustment deltas)`; outstanding is adjusted payable less net farmer payments. The authorization for making these adjustments and the treatment when a downward adjustment would make adjusted payable less than amounts already paid await formal business approval. Do not allow an adjustment function until those rules are approved.
 
 ### `farmer_payments`
 
@@ -209,7 +218,7 @@ One row represents a sale of strawberries by kilogram; no product catalog or mul
 
 Database calculation: `round(quantity_kg * price_per_kg_idr)`. Draft sales do not affect stock; completed sales reduce it; voided sales remain in history and do not reduce it.
 
-For credit sales, `payment_method` is NULL and the record must include Bu Tuti's explicit approval identity/timestamp. For a non-credit sale with a positive price, `payment_method` is `cash` or `bank_transfer` and credit approval fields are NULL. A zero-price non-credit sale may have no payment method; its settlement classification remains pending. Enforce these relationships with a row `CHECK`, including nonblank buyer name and phone and a nonblank reason whenever price is zero. Credit approval requires Bu Tuti's explicit `can_approve_credit_sale` capability. Exact credit settlement and partial-payment handling are unresolved; no sale-payment ledger or partial-settlement behavior is assumed until approved.
+For credit sales, `payment_method` is NULL and the record must include Bu Tuti's explicit approval identity/timestamp. Credit sales support installment settlements, and each accepted settlement uses cash or bank transfer. For a non-credit sale with a positive price, `payment_method` is `cash` or `bank_transfer` and credit approval fields are NULL. A zero-price non-credit sale may have no payment method; do not infer a settlement classification. Enforce these relationships with a row `CHECK`, including nonblank buyer name and phone and a nonblank reason whenever price is zero. Credit approval requires Bu Tuti's explicit `can_approve_credit_sale` capability. Exact credit installment timing and settlement recording/reporting remain awaiting formal approval; no schedule or ledger behavior is assumed until approved.
 
 `stock_effective_at` is NULL while a sale is draft. **Confirmed operational rule:** Bu Tuti confirms the actual handoff date and time when strawberries physically leave usable stock. The completion request supplies that actual timestamp; it is separate from draft creation and record creation timestamps. If the handoff occurred earlier, enter its actual local date/time. Never use draft creation time or a planned/future handoff time as the stock-effective instant. The corresponding `sale_date` must match the confirmed instant's WIB calendar date. The database operation must require an authenticated active profile with the explicit `can_confirm_sale_handoff` capability. Bu Tuti is authorized; future staff or manager accounts receive no capability automatically.
 
@@ -257,13 +266,13 @@ Exactly one active payroll record per employee and calendar month.
 | `employee_id` | `uuid` | NOT NULL; FK to `employees.id ON DELETE RESTRICT` |
 | `payroll_month` | `date` | NOT NULL; must be the first calendar day of the month |
 | `gross_amount_idr` | `bigint` | NOT NULL, `>= 0` |
-| `deductions_idr` | `bigint` | NOT NULL, default zero, `>= 0` and `<= gross_amount_idr` |
+| `deductions_idr` | `bigint` | NOT NULL, default zero, `>= 0` and `<= gross_amount_idr`; no separate deduction workflow or deduction edit feature in release 1 |
 | `status` | `text` | NOT NULL; allowed: `draft`, `due`, `paid`, `voided` |
 | `paid_at` | `timestamptz` | Required exactly when status is `paid`; otherwise NULL |
 | `notes` | `text` | Optional |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL |
 
-Enforce one non-voided row with a partial unique index on (`employee_id`, `payroll_month`) where status is not `voided`. Voided records remain available for history and may be replaced. Net is calculated as gross minus deductions; do not store a separately editable net. A payroll month is eligible if its calendar period overlaps the employee's known inclusive hire/end dates. Final salary is automatically prorated when an employee leaves; the calendar-day versus working-day basis remains pending and must be approved before implementing the calculation. Archiving does not block settlement of an eligible past or final month.
+Enforce one non-voided row with a partial unique index on (`employee_id`, `payroll_month`) where status is not `voided`. Voided records remain available for history and may be replaced. Net is calculated as gross minus deductions; this release has no separate salary-deduction feature, so deductions remain zero unless future formal approval adds a controlled rule. A payroll month is eligible if its calendar period overlaps the employee's known inclusive hire/end dates. Final salary is automatically prorated using calendar days when an employee leaves. Archiving does not block settlement of an eligible past or final month.
 
 The approved payroll workflow uses a fixed monthly salary and one full payment per month. `paid` means the full net amount is paid in one payment; partial salary payments and advances are not allowed in this workflow.
 
@@ -282,7 +291,7 @@ Proposed append-only correction record; it is not a farmer-payment reversal and 
 | `corrected_at` | `timestamptz` | NOT NULL, database-generated |
 | `created_at` | `timestamptz` | NOT NULL, database-generated |
 
-Every correction is audited and retained. Bu Tuti or Pak Dedi may individually authorize it; no second approval is required. The correction function must verify the caller's explicit `can_authorize_payroll_correction` capability. The amount basis (gross, deductions, or net) and whether a correction changes the operative payroll amount or is a separate adjustment remain pending; do not implement a correction effect until that is settled.
+Every correction is audited and retained as a positive or negative adjustment to the payroll outcome. Bu Tuti or Pak Dedi may individually authorize it; no second approval is required. The correction function must verify the caller's explicit `can_authorize_payroll_correction` capability. Salary changes themselves are controlled by Bu Tuti. The effect of a correction on an already-paid payroll record and the salary-source/effective-date mechanism await formal approval; do not implement a correction effect until that is settled.
 
 ### `audit_logs`
 
@@ -315,14 +324,14 @@ Defined in section 7. All record identifiers, including allocation identifiers, 
 |---|---|
 | Listed primary keys, foreign keys, unique keys, allocation IDs and idempotency keys | PK/FK/UNIQUE constraints; historical FKs use `ON DELETE RESTRICT` |
 | Allowed statuses and payment methods | Row `CHECK` constraints using the table's explicitly listed values; farmer payment methods are cash/bank transfer/e-wallet and sale methods are cash/bank transfer |
-| Application profile role and capabilities | Trusted provisioning only; Bu Tuti's initial role is confirmed as `manager`; staff role/permission mapping remains pending. Users cannot change role, active status, or per-user capabilities; named capabilities do not follow automatically from a role |
+| Application profile role and capabilities | Trusted provisioning only; Bu Tuti's initial role is confirmed as `manager`; separate Pak Dedi and additional staff role/permission mappings require formal approval. Users cannot change role, active status, or per-user capabilities; named capabilities do not follow automatically from a role |
 | Positive kg, payment, allocation and reversal amounts | Row `CHECK` constraints (`> 0`); payroll gross is `>= 0`; deductions are `>= 0 AND <= gross` |
 | Harvest/sale unit price and reason | Row `CHECK`: price is nonnegative; when price is zero, `zero_price_reason` is nonblank. Positive prices need no zero-price reason |
-| Sale buyer and settlement fields | Row `CHECK` requires nonblank buyer name/phone and consistent credit/payment-method/approval fields; positive-price non-credit sales use cash/bank transfer, credit requires Bu Tuti approval, and zero-price non-credit method classification remains pending |
+| Sale buyer and settlement fields | Row `CHECK` requires nonblank buyer name/phone and consistent credit/payment-method/approval fields; positive-price non-credit sales use cash/bank transfer, credit requires Bu Tuti approval, and the exact zero-price settlement classification awaits formal approval |
 | Payroll month and `paid_at` | Row checks: month is first day; `paid_at IS NOT NULL` iff status is `paid` |
 | Reversal kind/method relationship | Row `CHECK`: `funds_returned` requires an allowed method; `record_correction` requires NULL method |
 | Employee archive/date integrity | Row `CHECK`: if both dates exist, `employment_end_date >= hire_date`; `is_active = false` requires non-NULL `employment_end_date` |
-| Payroll month overlaps known employment dates | Controlled payroll function validates the monthly period against hire/end dates; final salary is prorated, with calendar-day versus working-day basis pending |
+| Payroll month overlaps known employment dates | Controlled payroll function validates the monthly period against hire/end dates; final salary is prorated using calendar days |
 | Payroll correction amounts and required reason | Row checks require non-negative amounts and nonblank reason; controlled correction function validates authorization and payroll reference |
 | Payroll correction authorizer | Controlled function requires active profile and explicit `can_authorize_payroll_correction`; the verified caller is the recorded authorizer |
 | Inventory direction/reason and correction notes | Row `CHECK`: opening balance=in; spoilage/damage=out; return=in; correction=either direction with nonblank notes |
@@ -401,7 +410,7 @@ Each source table has a unique constraint on `stock_event_order`; global uniquen
 
 For business date `D` on/after ledger initialization, `stock_as_of(D)` is the closing balance through the exclusive boundary at midnight after `D` in `Asia/Jakarta`. Exclude voided events. An opening balance contributes only after physical confirmation and posting; the prototype's 45 kg is never seeded. Record a physical customer return as an `in` adjustment, not by removing a completed sale.
 
-Backdated events are allowed when their actual event time is known and every chronological running balance from the insertion point onward—including later events on the same business date—remains non-negative. Otherwise reject and require source-record correction or a valid later effective time. This prevents a later same-day harvest from justifying an earlier sale. If the actual time is unknown, the posting process remains a pending business decision.
+Backdated events are allowed when their actual event time is known and every chronological running balance from the insertion point onward—including later events on the same business date—remains non-negative. Otherwise reject and require source-record correction or a valid later effective time. This prevents a later same-day harvest from justifying an earlier sale. If the actual time is unknown, the event requires manager review and must not be posted with an invented or silently substituted timestamp.
 
 ### Preventing concurrent overselling
 
@@ -426,8 +435,8 @@ These are behavioral specifications, not SQL implementations. Every mutating fun
 | Function | Required behavior |
 |---|---|
 | `create_farmer(...)`, `update_farmer(...)`, `archive_farmer(farmer_id)` | Active-manager-only CRUD without hard delete. Validate required fields; archive is terminal for new harvest activity but does not block payment settlement for existing debt. |
-| `record_harvest(...)` | Validate an active farmer, positive kg, nonnegative price, and a nonblank reason when price is zero. Require a price until the proposed Rp35.000/kg starting default is confirmed; afterward use only the approved default when omitted. Preserve an explicitly entered price. Require/derive `stock_effective_at` as defined in section 4. Take the stock lock, assign sequence, insert `recorded`, validate the resulting timeline, and audit atomically. No client total is accepted. |
-| `correct_harvest_before_allocation(harvest_id, ...)` | Correct recorded weight/price only while no payment allocation exists. Validate price and zero-price reason, lock the harvest and stock ledger in the common order, recompute its stock effect and payable, validate all later stock balances, and audit before/after values atomically. Which users may invoke this remains pending. |
+| `record_harvest(...)` | Validate an active farmer, positive kg, nonnegative price, and a nonblank reason when price is zero. Use Rp35,000/kg as the selected starting default only when an omitted price is governed by the approved default; preserve any explicit individual price. Require/derive `stock_effective_at` as defined in section 4. Take the stock lock, assign sequence, insert `recorded`, validate the resulting timeline, and audit atomically. No client total is accepted. |
+| `correct_harvest_before_allocation(harvest_id, ...)` | Correct an unpaid recorded weight/price only while no payment allocation exists. Restrict invocation to Bu Tuti. Validate price and zero-price reason, lock the harvest and stock ledger in the common order, recompute its stock effect and payable, validate all later stock balances, and audit before/after values atomically. |
 | `request_harvest_default_price_change(...)`, `approve_harvest_default_price_change(request_id)` | Track a requested future default price and two distinct approvals. The authenticated identities must be verified against the trusted Bu Tuti and Pak Dedi account mapping; caller-supplied approver IDs/names are rejected. Apply the new default only after both approve, audit each approval and the change, and never update historical harvest prices. The exact request/configuration storage is a Stage A technical design item. |
 | `void_harvest(harvest_id, reason)` | Take stock advisory lock, then follow the shared financial row-lock order in section 3: harvest first, then affected payment/reversal headers and allocations. Require `recorded`, net paid zero, and all completed original allocations fully reversed. Validate timeline after removal; mark terminal `voided` and audit. |
 | `create_draft_farmer_payment(..., idempotency_key)` | Validate a farmer with outstanding recorded harvest debt, a positive amount no greater than that debt, method/date, and key. Active status is not required for settling archived farmers. Same key/same canonical request returns the existing payment in its current state; same key/different request is a conflict. |
@@ -442,8 +451,8 @@ These are behavioral specifications, not SQL implementations. Every mutating fun
 | `create_draft_inventory_adjustment(...)` | Validate direction/reason, positive kg, business date, correction notes and effective-time rules; create draft only. |
 | `post_inventory_adjustment(adjustment_id)` | Acquire stock lock before row locks; assign sequence; validate opening-stock uniqueness, chronology and all later running balances; post and audit atomically. |
 | `void_inventory_adjustment(adjustment_id, reason)` | Acquire stock lock, allow only an effective posted event, recompute all later balances with it removed, reject any negative prefix, then void and audit atomically. Draft voiding is a separate draft transition. |
-| `create_draft_payroll(...)`, `mark_payroll_paid(payroll_id)`, `void_unpaid_payroll(payroll_id, reason)` | Validate month overlap with known employment dates, amount checks, uniqueness and transitions. The approved workflow is fixed monthly salary and one full payment per month; partial salary payments and advances are not allowed. Automatically prorate the final salary for an employee who leaves, including archived employees; the calendar-day versus working-day basis must be approved before implementing the calculation. Archived employees may receive payroll for eligible months up to `employment_end_date`; existing due payroll can always be settled. Paid requires due and sets `paid_at`; only draft/due may be voided. |
-| `record_payroll_correction(...)` | Proposed only; do not implement until the pending amount basis and correction effect are decided. After approval, lock the referenced payroll row and atomically record the original payroll reference, original amount, corrected amount, mandatory reason, verified authorizing user, database correction timestamp, and audit history. Only an authenticated active profile with explicit `can_authorize_payroll_correction` may invoke it. Bu Tuti or Pak Dedi may authorize individually; no dual approval. Never use farmer-payment reversal tables or logic. |
+| `create_draft_payroll(...)`, `mark_payroll_paid(payroll_id)`, `void_unpaid_payroll(payroll_id, reason)` | Validate month overlap with known employment dates, amount checks, uniqueness and transitions. The approved workflow is fixed monthly salary and one full payment per month; partial salary payments and advances are not allowed. Automatically prorate the final salary for an employee who leaves using calendar days, including archived employees. Archived employees may receive payroll for eligible months up to `employment_end_date`; existing due payroll can always be settled. Paid requires due and sets `paid_at`; only draft/due may be voided. No attendance or separate salary-deduction feature is implemented in release 1. |
+| `record_payroll_correction(...)` | Record a separate positive or negative payroll adjustment. Lock the referenced payroll row and atomically record the original payroll reference, original amount, corrected amount or signed adjustment, mandatory reason, verified authorizing user, database correction timestamp, and audit history. Only an authenticated active profile with explicit `can_authorize_payroll_correction` may invoke it. Bu Tuti or Pak Dedi may authorize individually; no dual approval. Never use farmer-payment reversal tables or logic. The already-paid correction effect and salary-source/effective-date mechanism require formal approval before implementation. |
 | `create_employee(...)`, `update_employee(...)`, `archive_employee(employee_id, employment_end_date)` | Active-manager-only CRUD without hard delete. Archive requires an end date valid against hire date, is terminal, and does not erase eligible payroll history. |
 | `stock_as_of(business_date)` | Authenticated read-only closing balance through the next WIB midnight boundary, calculated from chronological non-voided events. Enforce caller access/RLS; no anonymous execution or result. |
 
@@ -453,7 +462,7 @@ These are behavioral specifications, not SQL implementations. Every mutating fun
 - Farmer payment: `draft -> completed` or `draft -> voided`; completed payment is immutable. A separate reversal follows `draft -> completed` or `draft -> voided`; completed/voided reversal is terminal.
 - Sale: `draft -> completed` through `complete_sale`; `draft -> voided` or eligible `completed -> voided` through `void_sale`; voided is terminal.
 - Inventory adjustment: `draft -> posted` through `post_inventory_adjustment`; draft or posted -> voided through the controlled void function; voided is terminal.
-- Payroll: `draft -> due -> paid`; draft/due may be voided; paid/voided are terminal. Paid-payroll corrections use a separate correction record and audit trail, not farmer-payment reversals. Whether a correction changes the operative payroll amount or creates a separate adjustment remains pending; no correction effect is assumed.
+- Payroll: `draft -> due -> paid`; draft/due may be voided; paid/voided are terminal. Paid-payroll corrections use a separate positive or negative adjustment record and audit trail, not farmer-payment reversals. The effect on an already-paid payroll record awaits formal approval; no correction effect is assumed.
 - Farmer/employee: archive by setting `is_active = false`; employee archive records `employment_end_date`. Archived farmers can receive payment for existing debt; archived employees can receive eligible final/past payroll. Never cascade-delete history.
 
 Direct clients must not update a transaction status to bypass these transitions.
@@ -536,18 +545,31 @@ No sentinel/fabricated UUID is valid. `actor_user_id` deliberately has no cascad
 
 ### Remaining decisions and operational facts
 
-1. Define roles and explicit permissions for planned additional staff; do not infer permissions from the manager role. Confirm how Pak Dedi's identity will be securely provisioned for his approved individual authorizations.
-2. Confirm whether the proposed Rp35.000/kg starting default should be used. Until confirmed, harvest price must be explicitly supplied.
-3. Record the actual opening-stock quantity and count timestamp at go-live. The prototype's 45 kg is not a stock fact.
-4. Choose calendar-day or working-day calculation for the automatically prorated final salary.
-5. Define the fixed-salary source/effective dates and any deduction rules.
-6. Define payroll-correction amount basis (gross, deductions, or net) and whether a correction changes the operative payroll amount or is recorded as a separate adjustment.
-7. Define credit-sale and partial-sale settlement, including how payments are recorded and whether partial settlements are supported. Buyer name/phone requirements and cash/bank-transfer methods are confirmed; do not add an unapproved settlement workflow.
-8. Define how a backdated event is handled when its actual time cannot be established.
-9. Define which users may correct harvests before allocation, authorization for post-payment financial adjustments, and treatment of an adjustment that would make a farmer's payable lower than amounts already paid.
-10. A deterministic FIFO tie-break for same-date harvests is technical, not a pending business choice; validate the documented date/effective-time/UUID order in Stage A.
+**Confirmed project decisions**
+- Separate Bu Tuti and Pak Dedi accounts; Pak Dedi is limited and may not inherit general-manager access.
+- Rp35,000/kg is the selected starting default harvest price; individual harvest prices may differ.
+- Future default-price changes require both Bu Tuti and Pak Dedi.
+- Bu Tuti alone may correct unpaid harvest records; paid corrections use separate financial adjustments.
+- Bu Tuti alone authorizes farmer-payment reversals; reversal types are `funds_returned` and `record_correction`.
+- Credit sales require Bu Tuti approval, support installments, and accept cash or bank transfer settlements.
+- Payroll is fixed-monthly with one full monthly payment, calendar-day final proration, separate positive/negative corrections, individual Bu Tuti or Pak Dedi correction authorization, Bu Tuti-controlled salary changes, and no first-release salary-deduction feature.
+- Historical transactions may use backdated event dates/times; unknown times require manager review.
 
-The confirmed rules—Bu Tuti as initial manager, invitation-only accounts, physical opening count with separate historical records, cash/bank/e-wallet farmer payments with FIFO, Bu Tuti-only farmer-payment reversals, approved zero-price handling, buyer data and sale methods, single-business scope, weight precision, phone-number duplicates, payroll rules, archive behavior, and Asia/Jakarta reporting—must not be re-listed as pending.
+**Awaiting formal business approval**
+1. Additional staff roles and exact named permissions.
+2. Post-payment harvest adjustment authority and treatment when adjusted payable becomes less than amounts already paid.
+3. Exact credit installment timing, allocation, settlement ledger structure, and reporting.
+4. Salary source/effective dates and the effect of payroll corrections on already-paid payroll.
+
+**Operational details at go-live**
+1. Actual opening-stock quantity and count timestamp.
+2. Assignment of the manager-review route for events whose actual time is unknown.
+
+**Technical design items**
+1. Validate the RLS and role/capability matrix, including separate user identities and Pak Dedi's limited capabilities.
+2. Review `SECURITY DEFINER` ownership, fixed `search_path`, execute grants, and privileged function authorization.
+3. Validate deterministic FIFO tie-breaking and preserve UUID and effective-time ordering.
+4. Complete the audit trail design and test append-only behavior across every confirmed correction, reversal, settlement, and payroll adjustment.
 ### Confirmed operational rule requiring Stage A design
 
 Bu Tuti confirms the actual handoff date and time when strawberries physically leave usable stock. The database must enforce an explicit per-user capability and preserve the effective timestamp separately from draft/record creation timestamps. Capability storage/grant design and timestamp validation are Stage A technical items, not pending business decisions. Future staff or manager accounts must not inherit this permission automatically.
@@ -556,7 +578,7 @@ Asia/Jakarta is confirmed. The technical design uses business `date` columns dir
 
 ### Stage A — Before SQL implementation
 
-- Resolve business decisions required by the Sprint 1 operations being implemented, including the proposed starting price, staff permissions, payroll proration/correction semantics, sale settlement, backdated events with unknown time, and harvest financial adjustments.
+- Resolve mandatory business decisions still awaiting approval: staff permissions, post-payment harvest adjustments, credit installment settlements, and payroll correction/salary-source effects.
 - Review the complete schema, relationships, constraints, and transaction rules.
 - Complete the RLS and privilege design, including explicit per-user capabilities for sale handoff, Bu Tuti-only reversals/credit approval, individual payroll corrections, and two-person default-price changes.
 - Review `SECURITY DEFINER` function design, ownership, fixed `search_path`, and execute grants.
@@ -592,8 +614,8 @@ These are specification documents only. No SQL or database objects were created 
 - **Archived farmer settlement:** archives block new harvest activity but do not prevent payment for existing recorded debt.
 - **Document consistency:** this file is canonical; `SUPABASE_DATABASE_PLAN.md` has been reconciled to its IDs, statuses, reversal tables, and audit actor design.
 - **Privileges:** schema usage, SELECT grants, no direct application DML, and narrow authenticated RPC execution are specified.
-- **Archived employee payroll:** employee records are archived with an end date; eligible past/final payroll remains settleable, and final salary is automatically prorated. Calendar-day versus working-day basis remains pending.
-- **Payroll corrections:** proposed correction records preserve the payroll reference, original/corrected amounts, reason, authorizer, correction time, and audit history. Bu Tuti or Pak Dedi may authorize individually; no dual approval and no farmer-payment reversal reuse. Amount basis/effect remains pending.
+- **Archived employee payroll:** employee records are archived with an end date; eligible past/final payroll remains settleable, and final salary is automatically prorated using calendar days.
+- **Payroll corrections:** correction records preserve the payroll reference, original/corrected amounts or signed adjustment, reason, authorizer, correction time, and audit history. Bu Tuti or Pak Dedi may authorize individually; no dual approval and no farmer-payment reversal reuse. The already-paid correction effect and salary source/effective dates remain awaiting formal approval.
 - **Payroll settlement:** fixed monthly salary and one full payment per month are confirmed; partial salary payments and advances are excluded.
 - **Payment retries:** unique idempotency keys protect draft creation; exact retries of completion return the prior result and changed payloads conflict.
 - **Canonical idempotency requests:** payment and reversal fields and text normalization used to recognize same-key retries are enumerated.
@@ -602,7 +624,7 @@ These are specification documents only. No SQL or database objects were created 
 
 ### Remaining business decisions
 
-The section lists nine pending business/operational items and one technical validation item. The 26 confirmed decisions listed in section 1 are not pending. The actual opening count is a go-live operational fact; the proposed starting price, calendar/working-day basis, correction semantics, settlement workflow, unknown-time process, staff permissions, and harvest-adjustment rules require owner/manager confirmation before their corresponding operations are implemented.
+The confirmed starting default, calendar-day proration, credit-sale approval, reversal rules, and unknown-time review process are not pending. Four mandatory implementation topics remain: staff permissions, post-payment harvest adjustments, credit installment settlements, and salary-source/payroll-correction effects. Opening-stock quantity and unknown-time manager routing are go-live operational details.
 
 ### Remaining technical risks
 
@@ -610,4 +632,10 @@ No Supabase/PostgreSQL deployment or concurrency/security tests have been run. T
 
 ### Readiness
 
-**Not ready for SQL implementation.** Stage A is incomplete because the proposed starting price, staff permissions, final-salary proration basis, payroll-correction semantics, sale settlement, unknown-time backdating, post-payment harvest-adjustment authority/limits, and technical validation of the RLS/function design are unresolved. Zero-price behavior and the operational opening-ledger boundary are confirmed. Stage B and Stage C tests are not prerequisites for writing SQL.
+**Historical readiness conclusion:** At the time this specification was prepared, the project was not ready for SQL implementation. Migrations have since been created and applied locally. Unresolved business rules remain restrictions for their respective workflows.
+
+Mandatory blockers remain because staff role/permission mapping, post-payment harvest adjustment rules, credit installment settlement, salary source/effective dates, and the already-paid payroll correction effect have not received their required formal approvals or final technical design.
+
+The opening-stock quantity/count timestamp and unknown-time manager routing are operational go-live assignments, not blockers to documenting the schema. However, mandatory business decisions and the RLS/privileged-function design review remain unresolved.
+
+Stage B and Stage C testing are not prerequisites for writing SQL. The conclusion above records the pre-implementation assessment and does not describe the current existence of migrations.

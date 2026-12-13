@@ -202,13 +202,7 @@ motion:
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
-
-- **Alert** → `@components/alert.html` — `alert-info`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
-- **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
-- **Modal** → `@components/modal.html` — `modal-standard`, `modal-alert`, `modal-drawer`
-- **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
+The shared application shell is implemented in `frontend/assets/app-shell.js`
+and `frontend/assets/app-shell.css`; page-specific markup lives under
+`frontend/pages/`. This repository does not contain a separate `components/`
+sticker-sheet directory.

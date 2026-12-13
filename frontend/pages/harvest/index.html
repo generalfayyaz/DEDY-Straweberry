@@ -101,7 +101,10 @@ globalThis.tailwind.config = {
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <script src="../../assets/stock-ledger.js"></script>
+  <script src="../../assets/vendor/supabase.js"></script>
+  <script src="../../assets/supabase-client.js"></script>
+
+  <script src="../../assets/data-utils.js"></script>
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -129,106 +132,9 @@ globalThis.tailwind.config = {
     }
   </style>
   <script src="../../assets/harvest-receipt.js"></script>
+  <link rel="stylesheet" href="../../assets/app-shell.css">
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
-
-    <!-- Desktop Sidebar (identical shell) -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface-card border-r border-outline min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="h-18 px-gutter-lg flex items-center gap-gutter-sm border-b border-outline">
-        <span class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">nutrition</span>
-        </span>
-        <div class="min-w-0">
-          <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-tight">Dedy Strobery</p>
-          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Manager</p>
-        </div>
-      </div>
-
-      <nav aria-label="Navigasi utama" class="flex-1 p-gutter-md flex flex-col gap-gutter-xs">
-        <a href="../dashboard/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
-          <span data-design-text-token="label-lg">Beranda</span>
-        </a>
-        <a href="../farmers/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
-          <span data-design-text-token="label-lg">Petani</span>
-        </a>
-        <a href="../harvest/index.html" aria-current="page" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">agriculture</span>
-          <span data-design-text-token="label-lg">Panen</span>
-        </a>
-
-        <div class="my-gutter-sm border-t border-outline"></div>
-        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted px-gutter-md py-gutter-xs">
-          Modul Berikutnya
-        </p>
-
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Stok</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Penjualan</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Gaji</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Laporan</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-      </nav>
-
-      <div class="p-gutter-md border-t border-outline">
-        <a href="../login/index.html" class="flex items-center gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-          <span data-design-text-token="label-md">Keluar</span>
-        </a>
-      </div>
-    </aside>
-
-    <!-- Main Column -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header -->
-      <header class="bg-surface-card border-b border-outline h-18 px-gutter-md sm:px-gutter-xl flex items-center justify-between gap-gutter-md sticky top-0 z-20">
-        <div class="flex items-center gap-gutter-sm">
-          <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-DEFAULT text-on-surface hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
-          </button>
-          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
-            Catat Panen
-          </h1>
-        </div>
-
-        <div class="flex items-center gap-gutter-sm">
-          <div class="text-right hidden sm:block">
-            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Bu Tuti</p>
-            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pengelola Operasional</p>
-          </div>
-          <div class="flex items-center gap-gutter-xs sm:gap-0 bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs sm:p-0 sm:w-10 sm:h-10 rounded-full justify-center font-label text-label-md">
-            <span data-design-text-token="label-md">BT</span>
-            <span data-design-text-token="label-md" class="sm:hidden">Bu Tuti</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Main Content -->
-      <main class="flex-1 p-gutter-md sm:p-gutter-xl pb-24 lg:pb-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+<body data-dsm-page="harvest" data-dsm-active-page="harvest" data-dsm-title="Catat Panen" class="dsm-app-body"><main class="dsm-page-content">
 
         <!-- Page Intro -->
         <section>
@@ -247,8 +153,9 @@ globalThis.tailwind.config = {
             <div>
               <h3 data-design-text-token="headline-md" class="font-headline text-headline-md">Data panen berhasil disimpan.</h3>
               <p id="saved-summary-text" data-design-text-token="body-lg" class="font-body text-body-lg mt-gutter-xs tabular-nums">
-                Petani: Asep • Berat: 10 kg • Total Pembayaran: Rp350.000
+                Catatan panen telah dikonfirmasi oleh server.
               </p>
+              <p id="harvest-server-status" class="font-body text-body-sm mt-gutter-xs"></p>
             </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-sm">
@@ -268,7 +175,7 @@ globalThis.tailwind.config = {
               </dl>
               <p id="receipt-payment-status" class="font-body text-body-sm text-on-surface-muted" hidden></p>
               <p id="prototype-receipt-note" class="font-body text-body-sm text-on-surface-muted border-t border-outline pt-gutter-sm">
-                Nota prototipe berbasis localStorage. Belum terhubung ke database produksi.
+                Catatan panen tersimpan di Supabase. Salinan nota ini hanya tersimpan di perangkat ini.
               </p>
               <div id="receipt-actions" class="flex flex-col sm:flex-row gap-gutter-sm">
                 <button id="whatsapp-share-btn" type="button" class="min-h-12 px-gutter-lg rounded-DEFAULT bg-secondary text-on-secondary font-label text-label-lg">
@@ -303,25 +210,32 @@ globalThis.tailwind.config = {
               </label>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-gutter-md pointer-events-none" aria-hidden="true">person_search</span>
-                <input id="farmer-search-select" type="text" role="combobox" aria-expanded="false" aria-controls="farmer-dropdown-list" autocomplete="off" value="Asep" placeholder="Cari atau pilih nama petani..." required class="w-full min-h-12 pl-11 pr-11 py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                <input id="farmer-search-select" type="text" role="combobox" aria-expanded="false" aria-controls="farmer-dropdown-list" autocomplete="off" placeholder="Cari atau pilih nama petani..." required class="w-full min-h-12 pl-11 pr-11 py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 <button id="toggle-farmer-dropdown" type="button" aria-label="Buka daftar petani" class="absolute right-1 w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
                   <span class="material-symbols-outlined text-[20px]">expand_more</span>
                 </button>
               </div>
               <ul id="farmer-dropdown-list" role="listbox" hidden class="absolute top-full left-0 right-0 mt-gutter-xs bg-surface-card border border-outline-strong rounded-DEFAULT shadow-lg max-h-56 overflow-y-auto z-20 divide-y divide-outline"></ul>
+              <p id="farmer-load-state" role="status" aria-live="polite" class="font-body text-body-sm text-on-surface-muted">Memuat daftar petani…</p>
             </div>
 
             <!-- Date Picker -->
             <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
               <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tanggal Panen</span>
-              <input id="harvest-date-input" type="date" value="2026-12-11" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <input id="harvest-date-input" type="date" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Waktu Aktual Panen (WIB)</span>
+              <input id="harvest-time-input" type="time" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <span class="font-body text-body-sm text-on-surface-muted">Masukkan waktu panen sebenarnya. Waktu panen tidak boleh lebih awal dari waktu stok awal.</span>
+              <p id="opening-stock-reference" role="status" aria-live="polite" class="font-body text-body-sm text-on-surface-muted">Memuat waktu stok awal…</p>
             </label>
 
             <!-- Weight & Price Row -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
                 <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Berat Panen (kg)</span>
-                <input id="harvest-weight-input" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg tabular-nums border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                <input id="harvest-weight-input" type="number" min="0.01" step="0.01" inputmode="decimal" required class="w-full min-h-12 px-gutter-md py-gutter-sm bg-surface-card text-on-surface font-body text-body-lg tabular-nums border border-outline-strong rounded-DEFAULT focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
               </label>
 
               <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
@@ -375,7 +289,8 @@ globalThis.tailwind.config = {
             </div>
 
             <footer class="flex flex-col gap-gutter-sm pt-gutter-sm">
-              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-12 px-gutter-lg bg-primary hover:bg-primary-hover text-on-primary rounded-DEFAULT shadow-sm flex items-center justify-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
+              <p id="harvest-error" role="alert" hidden class="font-body text-body-sm text-on-error-container bg-error-container p-gutter-sm rounded-DEFAULT"></p>
+              <button id="save-harvest-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-12 px-gutter-lg bg-primary hover:bg-primary-hover text-on-primary rounded-DEFAULT shadow-sm flex items-center justify-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">save</span>
                 <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan Panen</span>
               </button>
@@ -385,91 +300,31 @@ globalThis.tailwind.config = {
             </footer>
           </section>
         </form>
-      </main>
-    </div>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav aria-label="Navigasi cepat mobile" class="lg:hidden fixed bottom-0 inset-x-0 bg-surface-card border-t border-outline z-30 grid grid-cols-3">
-      <a href="../dashboard/index.html" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-on-surface-muted gap-1">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm">Beranda</span>
-      </a>
-      <a href="../farmers/index.html" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-on-surface-muted gap-1">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group</span>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm">Petani</span>
-      </a>
-      <a href="../harvest/index.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-primary gap-1">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">agriculture</span>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm">Panen</span>
-      </a>
-    </nav>
-  </div>
-
-  <!-- Mobile Navigation Drawer -->
-  <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="w-72 max-w-[85vw] min-h-[1024px] m-0 mr-auto bg-surface-card text-on-surface border-r border-outline p-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <header class="h-18 px-gutter-lg flex items-center justify-between border-b border-outline">
-      <h2 id="mobile-drawer-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Dedy Strobery</h2>
-      <button id="close-drawer-btn" type="button" aria-label="Tutup menu" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
-        <span class="material-symbols-outlined text-[20px]">close</span>
-      </button>
-    </header>
-    <nav class="p-gutter-md flex flex-col gap-gutter-xs">
-      <a href="../dashboard/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-lg">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
-        <span>Beranda</span>
-      </a>
-      <a href="../farmers/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-lg">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
-        <span>Petani</span>
-      </a>
-      <a href="../harvest/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT bg-primary-container text-on-primary-container font-label text-label-lg">
-        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">agriculture</span>
-        <span>Panen</span>
-      </a>
-      <div class="my-gutter-sm border-t border-outline"></div>
-      <a href="../login/index.html" class="flex items-center gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-md">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-        <span>Keluar</span>
-      </a>
-    </nav>
-  </dialog>
-
-  <script>
-    /* global DedyStockLedger, DedyHarvestReceipt */
+      </main><script src="../../assets/app-shell.js"></script>
+<script>
+    /* global DedyHarvestReceipt, DedySupabase, DedyDataUtils */
     (function () {
+      DedySupabase.requireSession('../login/index.html');
       const mobileDrawer = document.getElementById('mobile-drawer');
       document.getElementById('mobile-menu-btn').addEventListener('click', function () { mobileDrawer.showModal(); });
       document.getElementById('close-drawer-btn').addEventListener('click', function () { mobileDrawer.close(); });
 
-      const defaultFarmers = [
-        { name: 'Asep', phone: '' },
-        { name: 'Ujang', phone: '' },
-        { name: 'Dedi', phone: '' },
-        { name: 'Siti', phone: '' }
-      ];
-      let farmerRecords = defaultFarmers.slice();
-      try {
-        const stored = JSON.parse(localStorage.getItem('dedy_farmers') || 'null');
-        if (Array.isArray(stored) && stored.length > 0) {
-          farmerRecords = stored.map(function (farmer) {
-            return typeof farmer === 'object'
-              ? farmer
-              : { name: String(farmer), phone: '' };
-          });
-        }
-      } catch { console.warn("Unable to read saved browser data."); }
-      const farmerNames = farmerRecords.map(function (farmer) {
-        return String(farmer.name || '').trim();
-      }).filter(Boolean);
-
+      let farmerRecords = [];
+      let selectedFarmerId = '';
+      let farmerLoading = true;
+      let harvestSaving = false;
+      let harvestSaved = false;
+      let submissionKey = crypto.randomUUID();
       const farmerInput = document.getElementById('farmer-search-select');
       const dropdownList = document.getElementById('farmer-dropdown-list');
       const toggleDropdownBtn = document.getElementById('toggle-farmer-dropdown');
       const comboboxWrapper = document.getElementById('farmer-combobox-wrapper');
+      const farmerLoadState = document.getElementById('farmer-load-state');
 
       const weightInput = document.getElementById('harvest-weight-input');
       const priceInput = document.getElementById('harvest-price-input');
       const dateInput = document.getElementById('harvest-date-input');
+      const harvestTimeInput = document.getElementById('harvest-time-input');
 
       const calcFarmerDisplay = document.getElementById('calc-farmer-display');
       const calcWeightDisplay = document.getElementById('calc-weight-display');
@@ -480,6 +335,13 @@ globalThis.tailwind.config = {
       const harvestForm = document.getElementById('harvest-form');
       const successCard = document.getElementById('harvest-success-card');
       const savedSummaryText = document.getElementById('saved-summary-text');
+      const serverStatusText = document.getElementById('harvest-server-status');
+      const harvestError = document.getElementById('harvest-error');
+      const saveHarvestButton = document.getElementById('save-harvest-btn');
+      const receiptPreview = document.getElementById('harvest-receipt-preview');
+      const receiptNote = document.getElementById('prototype-receipt-note');
+      const openingStockReference = document.getElementById('opening-stock-reference');
+      dateInput.value = DedyDataUtils.businessDateJakarta(new Date());
 
       function formatRupiah(amount) {
         return 'Rp' + Math.round(amount).toLocaleString('id-ID');
@@ -548,10 +410,18 @@ globalThis.tailwind.config = {
 
       function renderDropdown(filterText) {
         const q = (filterText || '').trim().toLowerCase();
-        const matches = farmerNames.filter(function (name) {
-          return name.toLowerCase().includes(q);
+        const matches = farmerRecords.filter(function (farmer) {
+          return String(farmer.name || '').toLowerCase().includes(q)
+            || String(farmer.phone || '').toLowerCase().includes(q);
         });
         dropdownList.innerHTML = '';
+        if (farmerLoading) {
+          const li = document.createElement('li');
+          li.className = 'px-gutter-md py-gutter-sm text-body-sm text-on-surface-muted';
+          li.textContent = 'Memuat daftar petani…';
+          dropdownList.appendChild(li);
+          return;
+        }
         if (matches.length === 0) {
           const li = document.createElement('li');
           li.className = 'px-gutter-md py-gutter-sm text-body-sm text-on-surface-muted';
@@ -563,10 +433,14 @@ globalThis.tailwind.config = {
           const li = document.createElement('li');
           li.setAttribute('role', 'option');
           li.className = 'px-gutter-md py-gutter-sm hover:bg-primary-container hover:text-on-primary-container cursor-pointer font-body text-body-md';
-          li.textContent = name;
+          li.textContent = [
+            name.name,
+            name.phone || name.address || ('ID ' + name.id.slice(-6))
+          ].filter(Boolean).join(' · ');
           li.addEventListener('mousedown', function (e) {
             e.preventDefault();
-            farmerInput.value = name;
+            selectedFarmerId = name.id;
+            farmerInput.value = name.name;
             closeDropdown();
             updateCalculation();
           });
@@ -587,6 +461,7 @@ globalThis.tailwind.config = {
 
       farmerInput.addEventListener('focus', function () { openDropdown(true); });
       farmerInput.addEventListener('input', function () {
+        selectedFarmerId = '';
         openDropdown(false);
         updateCalculation();
       });
@@ -609,69 +484,167 @@ globalThis.tailwind.config = {
       priceInput.addEventListener('input', updateCalculation);
       updateCalculation();
 
-      harvestForm.addEventListener('submit', function (e) {
+      async function loadHarvestFarmers() {
+        farmerLoadState.textContent = 'Memuat daftar petani…';
+        farmerInput.disabled = true;
+        toggleDropdownBtn.disabled = true;
+        try {
+          const result = await DedyDataUtils.fetchAll(
+            DedySupabase.client
+              .from('farmers')
+              .select('id,name,phone,address')
+              .eq('is_active', true)
+              .order('name')
+          );
+          farmerRecords = result.data || [];
+          farmerLoading = false;
+          farmerInput.disabled = farmerRecords.length === 0;
+          toggleDropdownBtn.disabled = farmerRecords.length === 0;
+          farmerLoadState.textContent = farmerRecords.length
+            ? 'Pilih petani dari daftar. Nama yang sama dibedakan dengan kontak.'
+            : 'Belum ada petani aktif.';
+          if (farmerRecords.length === 0) farmerLoadState.setAttribute('role', 'alert');
+        } catch (error) {
+          farmerLoading = false;
+          farmerInput.disabled = true;
+          toggleDropdownBtn.disabled = true;
+          farmerLoadState.textContent = error.message || 'Daftar petani gagal dimuat.';
+          farmerLoadState.setAttribute('role', 'alert');
+        }
+      }
+
+      async function loadOpeningStockReference() {
+        try {
+          const result = await DedySupabase.client
+            .from('inventory_adjustments')
+            .select('movement_date,stock_effective_at')
+            .eq('reason', 'opening_balance')
+            .eq('status', 'posted')
+            .maybeSingle();
+          if (result.error) throw result.error;
+          if (!result.data) {
+            openingStockReference.textContent =
+              'Stok awal belum diposting. Inisialisasi stok diperlukan sebelum panen operasional.';
+            return;
+          }
+          openingStockReference.textContent =
+            'Stok awal tercatat: ' +
+            DedyHarvestReceipt.formatJakartaDateTime(result.data.stock_effective_at) +
+            '.';
+        } catch (error) {
+          openingStockReference.textContent =
+            'Waktu stok awal tidak dapat dimuat. Koneksi database perlu diperiksa.';
+          console.error('Unable to load opening stock reference.', error);
+        }
+      }
+
+      harvestForm.addEventListener('submit', async function (e) {
         e.preventDefault();
-        const farmer = farmerInput.value.trim();
+        if (harvestSaving || harvestSaved) return;
+        harvestError.hidden = true;
+        if (!harvestTimeInput.value) {
+          harvestError.textContent = 'Waktu aktual panen wajib diisi.';
+          harvestError.hidden = false;
+          harvestTimeInput.focus();
+          return;
+        }
+        const farmer = farmerRecords.find(function (record) {
+          return record.id === selectedFarmerId;
+        });
         const weight = Math.round((parseFloat(weightInput.value) || 0) * 100) / 100;
         const price = parseFloat(priceInput.value) || 0;
-        if (!farmer || weight <= 0) return;
+        if (!farmer) {
+          harvestError.textContent = 'Pilih petani dari daftar yang sudah dimuat.';
+          harvestError.hidden = false;
+          return;
+        }
+        if (weight <= 0) {
+          harvestError.textContent = 'Berat panen harus lebih dari nol.';
+          harvestError.hidden = false;
+          return;
+        }
 
         const total = Math.round(weight * price);
-        let receipt;
+        harvestSaving = true;
+        saveHarvestButton.disabled = true;
+        saveHarvestButton.querySelector('span:last-child').textContent = 'Menyimpan…';
+        const businessDate = dateInput.value;
+        const actualTime = harvestTimeInput.value;
+        const effectiveAt = businessDate + 'T' + actualTime + ':00+07:00';
+        let harvestId;
         try {
-          const existing = JSON.parse(localStorage.getItem('dedy_harvests') || '[]');
-          const now = new Date();
-          const d = dateInput.value ? new Date(dateInput.value + 'T12:00:00+07:00') : now;
-          const effectiveAt = now.toISOString();
-          const dateLabel = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-          const harvestId = 'harvest-' + now.getTime() + '-' + Math.random().toString(36).slice(2);
-          const phone = DedyHarvestReceipt.findFarmerPhone(farmerRecords, farmer);
-          existing.unshift({
-            id: harvestId,
-            farmer: farmer,
-            phone: phone,
-            date: dateLabel,
-            businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now),
-            effectiveAt: effectiveAt,
-            weight: weight,
-            pricePerKg: price,
-            total: total
+          const harvestResult = await DedySupabase.client.rpc('record_harvest', {
+            p_farmer_id: farmer.id,
+            p_harvest_date: businessDate,
+            p_weight_kg: weight,
+            p_price_per_kg_idr: price,
+            p_zero_price_reason: null,
+            p_stock_effective_at: effectiveAt,
+            p_submission_key: submissionKey,
+            p_notes: null
           });
-          localStorage.setItem('dedy_harvests', JSON.stringify(existing));
-          DedyStockLedger.recordHarvest({
-            id: harvestId,
-            quantity: weight,
-            reason: 'Hasil panen',
-            effectiveAt: effectiveAt,
-            businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now)
-          });
+          if (harvestResult.error) throw harvestResult.error;
+          harvestId = harvestResult.data;
+        } catch (error) {
+          harvestError.textContent = error.message || 'Data panen belum dapat dikonfirmasi server.';
+          harvestError.hidden = false;
+          harvestSaving = false;
+          saveHarvestButton.disabled = false;
+          saveHarvestButton.querySelector('span:last-child').textContent = 'Simpan Panen';
+          return;
+        }
+
+        harvestSaved = true;
+        savedSummaryText.textContent = 'Petani: ' + farmer.name + ' • Berat: ' +
+          DedyHarvestReceipt.formatKg(weight) + ' • Total: ' + formatRupiah(total);
+        serverStatusText.textContent = 'Tersimpan di Supabase. ID catatan: ' + harvestId;
+        let receipt = null;
+        try {
           receipt = DedyHarvestReceipt.createReceipt({
             harvestId: harvestId,
             effectiveAt: effectiveAt,
-            businessDate: dateInput.value || DedyStockLedger.toJakartaDate(now),
-            farmerName: farmer,
-            farmerPhone: phone,
+            businessDate: businessDate,
+            farmerName: farmer.name,
+            farmerPhone: farmer.phone || '',
             quantityKg: weight,
             pricePerKg: price,
             totalValue: total,
-            paymentStatus: null
+            paymentStatus: total > 0 ? 'Belum Dibayar' : 'Tidak ada kewajiban'
           });
-        } catch (error) { console.error("Unable to save harvest data:", error); savedSummaryText.textContent = "Gagal menyimpan data panen. Silakan coba lagi."; successCard.hidden = true; return; }
-
-        savedSummaryText.textContent = 'Petani: ' + farmer + ' • Berat: ' + DedyHarvestReceipt.formatKg(weight) + ' • Total Pembayaran: ' + formatRupiah(total);
+          receiptNote.textContent =
+            'Catatan panen dikonfirmasi server. Salinan nota berikut hanya tersimpan di perangkat ini.';
+        } catch (error) {
+          receiptNote.textContent =
+            'Catatan panen tersimpan di Supabase, tetapi nota lokal tidak dapat disimpan: ' +
+            (error.message || 'penyimpanan perangkat tidak tersedia.');
+        }
         successCard.hidden = false;
-        renderHarvestReceipt(receipt);
+        receiptPreview.hidden = receipt === null;
+        if (receipt) renderHarvestReceipt(receipt);
+        saveHarvestButton.querySelector('span:last-child').textContent = 'Panen Tersimpan';
         successCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        harvestSaving = false;
       });
 
       document.getElementById('add-another-harvest-btn').addEventListener('click', function () {
         successCard.hidden = true;
-        document.getElementById('harvest-receipt-preview').hidden = true;
+        receiptPreview.hidden = true;
         currentReceipt = null;
+        selectedFarmerId = '';
+        farmerInput.value = '';
+        dateInput.value = DedyDataUtils.businessDateJakarta(new Date());
+        harvestTimeInput.value = '';
         weightInput.value = '';
+        submissionKey = crypto.randomUUID();
+        harvestSaved = false;
+        saveHarvestButton.disabled = false;
+        saveHarvestButton.querySelector('span:last-child').textContent = 'Simpan Panen';
         updateCalculation();
         weightInput.focus();
       });
+
+      loadHarvestFarmers();
+      loadOpeningStockReference();
     })();
   </script>
 

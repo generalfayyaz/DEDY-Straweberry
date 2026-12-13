@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan - Dedy Strobery Manager</title>
+<script src="https://cdn.tailwindcss.com"></script><script>globalThis.tailwind=globalThis.tailwind||{};</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<script src="../../assets/vendor/supabase.js"></script><script src="../../assets/supabase-client.js"></script><script src="../../assets/data-utils.js"></script><script src="../../assets/report-utils.js"></script>
+<style>[hidden]{display:none!important}.material-symbols-outlined{font-family:"Material Symbols Outlined";line-height:1}</style>
+<link rel="stylesheet" href="../../assets/app-shell.css">
+</head>
+<body data-dsm-page="reports" data-dsm-active-page="reports" data-dsm-title="Laporan Usaha" class="dsm-app-body"><main class="dsm-page-content"><div class="max-w-6xl mx-auto flex flex-col gap-6"><header><h1 class="text-2xl font-bold">Laporan Usaha</h1><p class="text-sm text-[#737373]">Ringkasan dari catatan database Supabase.</p></header><p id="report-message" role="status" class="p-3 rounded-xl bg-white border border-[#E8E1D8]">Memuat laporan…</p>
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Total Panen</p><p id="report-harvest" class="text-3xl font-bold mt-2">0,00 kg</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Total Penjualan</p><p id="report-sales" class="text-3xl font-bold mt-2">0,00 kg</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Pendapatan Kotor</p><p id="report-revenue" class="text-3xl font-bold mt-2 text-[#2E7D4F]">Rp0</p></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><p class="text-sm text-[#737373]">Pembayaran Petani</p><p id="report-payments" class="text-3xl font-bold mt-2">Rp0</p></article></section>
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6"><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><h2 class="font-bold mb-4">Ringkasan Harian</h2><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-[#F6F0E7]"><th class="p-3 text-sm">Tanggal</th><th class="p-3 text-sm text-right">Panen</th><th class="p-3 text-sm text-right">Terjual</th></tr></thead><tbody id="report-rows"></tbody></table></div></article><article class="bg-white border border-[#E8E1D8] rounded-xl p-5"><h2 class="font-bold mb-4">Saldo Stok</h2><p id="report-stock" class="text-3xl font-bold">Belum ada stok pembuka</p><p class="text-sm text-[#737373] mt-2">Saldo ditentukan oleh transaksi operasional dan pembukaan stok fisik.</p></article></section></div></main><script src="../../assets/app-shell.js"></script>
+<script>
+/* global DedySupabase, DedyReportUtils */
+(function(){
+ function kg(v){return (Number(v)||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg';}
+ function rupiah(v){return 'Rp'+Math.round(Number(v)||0).toLocaleString('id-ID');}
+ function addMetric(section,id,label){
+  if(document.getElementById(id))return;
+  const article=document.createElement('article');article.className='bg-white border border-[#E8E1D8] rounded-xl p-5';
+  const title=document.createElement('p');title.className='text-sm text-[#737373]';title.textContent=label;
+  const value=document.createElement('p');value.id=id;value.className='text-3xl font-bold mt-2';value.textContent='Rp0';
+  article.append(title,value);section.appendChild(article);
+ }
+ function setupDateFilter(){
+  const message=document.getElementById('report-message');
+  const form=document.createElement('form');form.id='report-filter-form';form.className='bg-white border border-[#E8E1D8] rounded-xl p-5 flex flex-col sm:flex-row sm:items-end gap-4';
+  form.innerHTML='<label class="flex flex-col gap-1 text-sm font-semibold">Periode<select id="report-period" class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"><option value="daily">Harian</option><option value="monthly">Bulanan</option><option value="custom">Rentang tanggal khusus</option></select></label>'+
+   '<label id="report-daily-field" class="flex flex-col gap-1 text-sm font-semibold">Tanggal<input id="report-daily-date" type="date" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>'+
+   '<label id="report-monthly-field" class="flex flex-col gap-1 text-sm font-semibold" hidden>Bulan<input id="report-monthly-date" type="month" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label>'+
+   '<div id="report-custom-fields" class="flex flex-col sm:flex-row gap-3" hidden><label class="flex flex-col gap-1 text-sm font-semibold">Dari<input id="report-custom-start" type="date" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label><label class="flex flex-col gap-1 text-sm font-semibold">Sampai<input id="report-custom-end" type="date" required class="min-h-12 border border-[#CBC6BD] rounded-lg px-3"></label></div>'+
+   '<button type="submit" class="min-h-12 px-5 bg-[#D9253F] text-white rounded-lg font-semibold">Tampilkan Laporan</button>'+
+   '<p id="report-filter-error" role="alert" class="text-sm text-[#B3261E]" hidden></p>';
+  message.parentNode.insertBefore(form,message.nextSibling);
+  const today=window.DedyDataUtils.businessDateJakarta(new Date());
+  document.getElementById('report-daily-date').value=today;
+  document.getElementById('report-monthly-date').value=today.slice(0,7);
+  document.getElementById('report-custom-start').value=today;
+  document.getElementById('report-custom-end').value=today;
+  const period=document.getElementById('report-period');
+  function updateFields(){
+   const daily=period.value==='daily';const monthly=period.value==='monthly';const custom=period.value==='custom';
+   document.getElementById('report-daily-field').hidden=!daily;
+   document.getElementById('report-monthly-field').hidden=!monthly;
+   document.getElementById('report-custom-fields').hidden=!custom;
+   document.getElementById('report-daily-date').disabled=!daily;
+   document.getElementById('report-monthly-date').disabled=!monthly;
+   document.getElementById('report-custom-start').disabled=!custom;
+   document.getElementById('report-custom-end').disabled=!custom;
+  }
+  period.addEventListener('change',updateFields);updateFields();
+  form.addEventListener('submit',function(event){event.preventDefault();load();});
+ }
+ function ensureReportMetrics(){
+  const section=document.getElementById('report-harvest').closest('section');
+  document.getElementById('report-payments').previousElementSibling.textContent='Pembayaran Petani (Bruto)';
+  addMetric(section,'report-harvest-value','Nilai Panen');
+  addMetric(section,'report-sale-count','Serah Terima Selesai');
+  addMetric(section,'report-payment-returned','Dana Dikembalikan');
+  addMetric(section,'report-payment-corrections','Koreksi Catatan (Non-Kas)');
+  addMetric(section,'report-payment-allocation-net','Net Alokasi setelah Reversal');
+  addMetric(section,'report-payment-cash-net','Arus Kas Bersih Petani');
+  addMetric(section,'report-payroll-paid','Gaji Dibayar');
+  const stockTitle=document.getElementById('report-stock').previousElementSibling;
+  stockTitle.textContent='Saldo Stok Hari Ini';
+  document.getElementById('report-stock').nextElementSibling.textContent=
+   'Saldo berjalan hari ini; tidak dibatasi oleh periode laporan.';
+ }
+ function renderDailyRows(daily){
+  const rows=document.getElementById('report-rows');
+  const header=rows.closest('table').querySelector('thead tr');
+  const headers=['Tanggal','Panen','Nilai Panen','Serah Terima','Terjual','Pendapatan Penjualan','Pembayaran Petani','Dana Dikembalikan','Koreksi Catatan (Non-Kas)','Gaji Dibayar'];
+  header.textContent='';
+  headers.forEach(function(label,index){const th=document.createElement('th');th.className='p-3 text-sm'+(index?' text-right':'');th.textContent=label;header.appendChild(th);});
+  rows.textContent='';
+  if(!daily.length){const empty=document.createElement('tr');const cell=document.createElement('td');cell.className='p-4 text-center text-[#737373]';cell.colSpan=headers.length;cell.textContent='Tidak ada transaksi pada periode ini.';empty.appendChild(cell);rows.appendChild(empty);return;}
+  daily.forEach(function(item){
+   const row=document.createElement('tr');row.className='border-t border-[#E8E1D8]';
+   [item.date,kg(item.harvestKg),rupiah(item.harvestValue),String(item.completedSales),kg(item.salesKg),rupiah(item.salesRevenue),rupiah(item.farmerPayments),rupiah(item.fundsReturned),rupiah(item.recordCorrections),rupiah(item.payrollPaid)].forEach(function(value,index){const cell=document.createElement('td');cell.className='p-3'+(index?' text-right':'');cell.textContent=value;row.appendChild(cell);});
+   rows.appendChild(row);
+  });
+ }
+ async function load(){
+  const message=document.getElementById('report-message');
+  const button=document.querySelector('#report-filter-form button[type="submit"]');
+  const filterError=document.getElementById('report-filter-error');
+  button.disabled=true;filterError.hidden=true;filterError.textContent='';
+  try{
+   const auth=await DedySupabase.requireSession('../login/index.html');if(!auth)return;
+   const range=window.DedyDataUtils.reportDateRange(
+    document.getElementById('report-period').value,
+    document.getElementById('report-daily-date').value,
+    document.getElementById('report-monthly-date').value,
+    document.getElementById('report-custom-start').value,
+    document.getElementById('report-custom-end').value
+   );
+   const [harvests,sales,payments,reversals,payroll]=await Promise.all([
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('harvests').select('id,harvest_date,weight_kg,price_per_kg_idr,status').eq('status','recorded').gte('harvest_date',range.startDate).lte('harvest_date',range.endDate)),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('sales').select('id,sale_date,quantity_kg,price_per_kg_idr,status').eq('status','completed').gte('sale_date',range.startDate).lte('sale_date',range.endDate)),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmer_payments').select('id,payment_date,amount_idr,status').eq('status','completed').gte('payment_date',range.startDate).lte('payment_date',range.endDate)),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('farmer_payment_reversals').select('id,reversal_date,amount_idr,reversal_kind,status').eq('status','completed').gte('reversal_date',range.startDate).lte('reversal_date',range.endDate)),
+    window.DedyDataUtils.fetchAll(DedySupabase.client.from('payroll').select('id,paid_at,gross_amount_idr,deductions_idr,status').eq('status','paid').gte('paid_at',range.startAt).lt('paid_at',range.endExclusiveAt))
+   ]);
+   const report=DedyReportUtils.summarize({
+    harvests:harvests.data,sales:sales.data,payments:payments.data,reversals:reversals.data,payroll:payroll.data
+   },window.DedyDataUtils.businessDateJakarta);
+   const totals=report.totals;
+   document.getElementById('report-harvest').textContent=kg(totals.harvestKg);
+   document.getElementById('report-harvest-value').textContent=rupiah(totals.harvestValue);
+   document.getElementById('report-sales').textContent=kg(totals.salesKg);
+   document.getElementById('report-sale-count').textContent=String(totals.completedSales);
+   document.getElementById('report-revenue').textContent=rupiah(totals.salesRevenue);
+   document.getElementById('report-payments').textContent=rupiah(totals.farmerPayments);
+   document.getElementById('report-payment-returned').textContent=rupiah(totals.fundsReturned);
+   document.getElementById('report-payment-corrections').textContent=rupiah(totals.recordCorrections);
+   document.getElementById('report-payment-allocation-net').textContent=rupiah(totals.allocationNetPayments);
+   document.getElementById('report-payment-cash-net').textContent=rupiah(totals.cashNetPayments);
+   document.getElementById('report-payroll-paid').textContent=rupiah(totals.payrollPaid);
+   const today=window.DedyDataUtils.businessDateJakarta(new Date());
+   const stock=await DedySupabase.client.rpc('stock_as_of',{p_business_date:today});if(stock.error)throw stock.error;
+   document.getElementById('report-stock').textContent=stock.data==null?'Belum ada stok pembuka':kg(stock.data);
+   renderDailyRows(report.daily);
+   message.textContent='Laporan '+range.startDate+' s.d. '+range.endDate+' WIB dimuat dari Supabase.';
+  }catch(error){
+   filterError.textContent=error.message||'Rentang laporan tidak valid.';
+   filterError.hidden=false;
+   message.textContent='Laporan tidak dapat dimuat.';
+  }finally{button.disabled=false;}
+ }
+ ensureReportMetrics();
+ setupDateFilter();
+ load();
+})();
+</script></body></html>

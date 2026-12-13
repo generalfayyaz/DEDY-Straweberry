@@ -1,0 +1,345 @@
+:root {
+  color-scheme: light;
+  --dsm-cream: #fff9f0;
+  --dsm-white: #ffffff;
+  --dsm-red: #d9253f;
+  --dsm-green: #2e7d4f;
+  --dsm-charcoal: #292929;
+  --dsm-muted: #737373;
+  --dsm-border: #e8e1d8;
+  --dsm-border-strong: #cbc6bd;
+  --dsm-subtle: #f6f0e7;
+  --dsm-red-container: #ffedec;
+  --dsm-shadow-card: 0 2px 8px rgba(41, 41, 41, 0.05);
+  font-family: Inter, sans-serif;
+}
+
+body.dsm-app-body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--dsm-cream);
+  color: var(--dsm-charcoal);
+  font-family: Inter, sans-serif;
+}
+
+.dsm-app-layout,
+.dsm-app-layout *,
+.dsm-drawer,
+.dsm-drawer * {
+  box-sizing: border-box;
+}
+
+.dsm-app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--dsm-cream);
+  color: var(--dsm-charcoal);
+  font-family: Inter, sans-serif;
+}
+
+.dsm-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  width: 260px;
+  height: 100vh;
+  min-height: 100vh;
+  flex: 0 0 260px;
+  flex-direction: column;
+  border-right: 1px solid var(--dsm-border);
+  background: var(--dsm-white);
+}
+
+.dsm-brand {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--dsm-border);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dsm-brand-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--dsm-red-container);
+  color: var(--dsm-red);
+  font-size: 14px;
+  letter-spacing: -0.5px;
+}
+
+.dsm-navigation {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding: 16px 12px;
+}
+
+.dsm-nav-link,
+.dsm-logout {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--dsm-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.dsm-nav-link:hover,
+.dsm-logout:hover {
+  background: var(--dsm-subtle);
+  color: var(--dsm-charcoal);
+}
+
+.dsm-nav-link[aria-current="page"] {
+  background: var(--dsm-red-container);
+  color: #680014;
+}
+
+.dsm-nav-link .material-symbols-outlined,
+.dsm-logout .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.dsm-sidebar-footer,
+.dsm-drawer-footer {
+  padding: 12px;
+  border-top: 1px solid var(--dsm-border);
+}
+
+.dsm-workspace {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.dsm-global-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--dsm-border);
+  background: var(--dsm-white);
+}
+
+.dsm-header-left,
+.dsm-user-profile {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.dsm-header-title {
+  overflow: hidden;
+  margin: 0;
+  color: var(--dsm-charcoal);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsm-user-profile {
+  flex: 0 0 auto;
+}
+
+.dsm-user-name {
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--dsm-charcoal);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsm-user-initials {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--dsm-red-container);
+  color: #680014;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dsm-menu-button,
+.dsm-drawer-close {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsm-charcoal);
+  cursor: pointer;
+  font: inherit;
+}
+
+.dsm-page-content {
+  display: flex;
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  margin: 0 auto;
+  padding: 24px;
+  color: var(--dsm-charcoal);
+  font-family: Inter, sans-serif;
+}
+
+.dsm-page-content h1 {
+  color: var(--dsm-charcoal);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.25px;
+}
+
+.dsm-page-content h2 {
+  color: var(--dsm-charcoal);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.dsm-page-content article,
+.dsm-page-content section.bg-white,
+.dsm-page-content section.bg-surface-card {
+  border-color: var(--dsm-border);
+  border-radius: 12px;
+  box-shadow: var(--dsm-shadow-card);
+}
+
+.dsm-page-content .bg-white,
+.dsm-page-content .bg-surface-card {
+  background-color: var(--dsm-white);
+}
+
+.dsm-page-content .text-on-surface-muted {
+  color: var(--dsm-muted);
+}
+
+.dsm-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(320px, 85vw);
+  height: 100vh;
+  max-height: none;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--dsm-border);
+  background: var(--dsm-white);
+  color: var(--dsm-charcoal);
+}
+
+.dsm-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dsm-drawer::backdrop {
+  background: rgba(41, 41, 41, 0.45);
+}
+
+.dsm-drawer-header {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--dsm-border);
+}
+
+.dsm-drawer-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.dsm-drawer-close {
+  display: inline-flex;
+  border: 1px solid var(--dsm-border);
+  font-size: 12px;
+}
+
+.dsm-drawer .dsm-navigation {
+  padding: 16px 12px;
+}
+
+.dsm-drawer .dsm-nav-link,
+.dsm-drawer .dsm-logout {
+  min-height: 48px;
+}
+
+@media (max-width: 1023px) {
+  .dsm-sidebar {
+    display: none;
+  }
+
+  .dsm-global-header {
+    min-height: 64px;
+    padding: 8px 16px;
+  }
+
+  .dsm-menu-button {
+    display: inline-flex;
+  }
+
+  .dsm-header-title {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .dsm-page-content {
+    gap: 20px;
+    padding: 20px 16px 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dsm-user-name {
+    display: none;
+  }
+
+  .dsm-user-initials {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .dsm-page-content h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

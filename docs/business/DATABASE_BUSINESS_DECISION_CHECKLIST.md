@@ -1,16 +1,30 @@
 # Dedy Strobery Manager — Database Business Decision Checklist
 
-**Purpose:** Record the business decisions needed before database implementation. This checklist is based on the canonical [DATABASE_TECHNICAL_SPECIFICATION.md](./DATABASE_TECHNICAL_SPECIFICATION.md); the [SUPABASE_DATABASE_PLAN.md](./SUPABASE_DATABASE_PLAN.md) is consistent with that specification.
+**Purpose:** Preserve the business decisions and approval boundaries used to design the database. This checklist is based on the canonical [DATABASE_TECHNICAL_SPECIFICATION.md](../database/DATABASE_TECHNICAL_SPECIFICATION.md); the [SUPABASE_DATABASE_PLAN.md](../database/SUPABASE_DATABASE_PLAN.md) is consistent with that specification.
+
+> **Historical planning record:** This checklist was written before the current migrations. SQL implementation now exists under `supabase/migrations/`. Its pre-implementation readiness conclusion is historical; retain the listed business restrictions for workflows that remain unimplemented.
 
 Confirmed decisions are recorded as settled. The owner or manager only needs to answer items marked pending. “Mandatory before SQL” means the database definition or required database operation depends on the answer. Some other decisions can wait until their feature is implemented, but not until that feature goes live.
+
+## Decision status legend
+
+- **Confirmed project decision:** Approved business rule; use this in the database design.
+- **Awaiting formal business approval:** A topic is recognized but its exact rule or implementation choice must still be formally approved before its operation is enabled.
+- **Unresolved business decision:** No approved rule exists yet; do not infer or implement a rule.
+- **Operational detail at go-live:** A value or fact must be collected at go-live; it does not block the base schema if the technical design already accommodates it.
+- **Technical design item:** Implementation detail that must be reviewed even though the underlying business decision is confirmed.
 
 ## Business decision checklist
 
 ### 1. Initial user and staff access
 
-**Confirmed:** Bu Tuti is the initial application user and has the `manager` role. Additional staff accounts are planned. Account creation is invitation-only, and public sign-up is disabled.
+**Confirmed:** Bu Tuti and Pak Dedi have separate application accounts. Bu Tuti is the initial application user and has the `manager` role. Pak Dedi has limited, named permissions for the decisions and operations assigned to him; he does not have general-manager access.
 
-**Still to decide:** Which roles will staff have, and what exact permissions will each receive? Confirm whether Pak Dedi will have an application account for his approved individual authorizations. Named permissions for sale handoff, farmer-payment reversals, credit sales, payroll corrections, and harvest-price-default changes must not be inferred automatically from the `manager` role.
+Additional staff accounts are planned. Account creation is invitation-only, and public sign-up is disabled.
+
+**Awaiting formal approval:** Which roles and permissions additional staff will receive.
+
+**Confirmed limits:** The staff role and permission design must not infer permissions for sale handoff, farmer-payment reversals, credit sales, payroll corrections, harvest correction, or harvest-default-price approval from a `manager` role. Pak Dedi's account receives only his approved individual permissions.
 
 **Why it matters:** Database authorization and RLS must enforce the approved permissions, regardless of which buttons are visible.
 
@@ -22,7 +36,7 @@ Confirmed decisions are recorded as settled. The owner or manager only needs to 
 
 **Why it matters:** Every later stock balance depends on the opening count. The prototype's 45 kg is sample data and must not be used as real stock.
 
-**Still pending:** The actual measured quantity and exact count timestamp are operational facts that will be recorded at go-live.
+**Operational detail at go-live:** The actual measured quantity and exact count timestamp will be recorded at go-live.
 
 **Mandatory before SQL:** **No** for schema design; **yes before go-live** and before posting live stock movements.
 
@@ -68,30 +82,34 @@ The reversal-completion function must require Bu Tuti's explicit authorization; 
 
 ### 8. Harvest corrections and default price changes
 
-**Confirmed:** A harvest's weight or price may be corrected before any payment allocation. After a partial payment, record the correction through a separate financial adjustment rather than rewriting the paid harvest history. Any future change to the default harvest price requires both Bu Tuti and Pak Dedi.
+**Confirmed:** Bu Tuti alone may correct an unpaid harvest record before any payment allocation. After a partial or full payment, do not rewrite the paid harvest history; record a separate financial adjustment.
+
+Individual harvest records may use different prices. The selected starting default harvest price is Rp35,000/kg. Future default-price changes require approval from both Bu Tuti and Pak Dedi and apply only to future harvest entries.
 
 **Why it matters:** Each harvest stores its own agreed price, and payable amounts are calculated from that recorded price. Changes after payment allocations can change the amount owed.
 
 **Options and consequences:**
 Future default changes apply only to new harvest entries; historical harvest prices remain unchanged. The separate financial-adjustment design must preserve payment history.
 
-**Still pending:** Which staff may make pre-allocation corrections; how a post-payment adjustment changes the farmer's balance; and what happens if a downward adjustment is less than the amount already paid.
+**Awaiting formal approval:** Authorization for post-payment financial adjustments and the treatment of an adjustment that would make adjusted payable less than an amount already paid.
 
-**Mandatory before SQL:** **Yes** before implementing harvest correction and financial-adjustment functions.
+**Mandatory before SQL:** Pre-allocation correction may be implemented as Bu Tuti-only. Post-payment adjustment functions are blocked until the adjustment and overpayment rules are approved.
 
 ### 9. Sale buyer, payment, and credit rules
 
-**Confirmed:** Every sale requires buyer name and phone. Sale payment methods are cash and bank transfer. A credit sale requires Bu Tuti's approval.
+**Confirmed:** Every sale requires buyer name and phone. Sale payment methods are cash and bank transfer. A credit sale requires Bu Tuti's approval and supports installment payments. Credit settlements accept cash and bank transfer only.
 
 **Why it matters:** The current scope tracks strawberry sales by kilogram and reduces stock on completion. Buyer identity and payment collection affect reports and may require additional data.
 
-**Still pending:** Define how credit is recorded and settled, including whether and how partial sales payments are accepted, allocated, and audited, and how zero-price sales are classified for settlement. Do not assume a payment schedule or partial-payment workflow.
+**Unresolved:** Exact credit installment timing, allocation, overpayment treatment, and reporting structure. Zero-price sale handling and whether a sale is required to enter a settlement workflow are not separately specified.
+
+**Technical constraint:** Do not invent a schedule or settlement ledger until the exact workflow receives formal approval.
 
 **Mandatory before SQL:** **Yes** before implementing sale settlement and credit-receivable operations. Buyer fields and approved payment-method constraints are confirmed.
 
 ### 10. Monthly salary and payroll corrections
 
-**Confirmed decisions:** Payroll uses a fixed monthly salary, with one full payment per month. Partial salary payments and advances are not part of the approved workflow. Bu Tuti or Pak Dedi may each authorize a payroll correction; both are not required.
+**Confirmed decisions:** Payroll uses a fixed monthly salary, with one full monthly payment. Partial salary payments and advances are not part of the approved workflow. Final salary uses calendar-day proration. Payroll corrections are separate positive or negative adjustments. Bu Tuti or Pak Dedi may individually authorize a payroll correction; both are not required. Salary changes are controlled by Bu Tuti. There is no separate salary-deduction feature in the first release.
 
 **Why it matters:** The database must distinguish an original payroll payment from a later correction and preserve who authorized the change. The correction must not use farmer-payment reversal tables or logic.
 
@@ -103,17 +121,19 @@ The proposed payroll correction record must contain:
 - Database-generated correction timestamp.
 - Audit history.
 
-No additional approval by both people is required. The exact amount basis (for example, gross, deductions, or net) and whether a correction changes the operative payroll amount or is recorded as a separate adjustment remain pending. The fixed-salary source/effective-date handling and any deduction rules also remain pending; do not infer attendance-based pay or other components.
+No additional approval by both people is required. Positive and negative corrections must preserve the original payroll and audit trail.
+
+**Awaiting formal approval:** The exact salary source/effective-date mechanism and the effect of a payroll correction on an already-paid record.
+
+**Unresolved:** No attendance-based calculation or deduction component is approved. Do not infer such rules in the first release.
 
 **Mandatory before SQL:** **Yes** before implementing payroll correction records/functions or finalizing salary and deduction fields. The confirmed one-full-payment workflow excludes partial payments and advances.
 
-**Owner decision on pending correction/salary details:** __________________
+**Awaiting formal approval:** Salary-source/effective dates and the effect of corrections on already-paid payroll.
 
 ### 11. Employee end date and final payroll
 
-**Confirmed:** When an employee leaves, automatically prorate the fixed monthly salary for the final period.
-
-The employee's actual end date is used. Whether the calculation uses calendar days or working days remains pending and must not be assumed.
+**Confirmed:** When an employee leaves, automatically prorate the fixed monthly salary for the final period using the employee's actual end date and calendar days.
 
 **Mandatory before SQL:** **Yes** for payroll calculation; the final-period day-count basis must be approved first.
 
@@ -149,31 +169,42 @@ Do not add tenant IDs for the MVP. Multi-business support later will require a d
 
 **Confirmed:** Backdated stock events are allowed when entered with the actual event timestamp. Keep that effective timestamp separate from the record-creation timestamp.
 
+Historical transactions are permitted using backdated event dates and times. Events with unknown actual times require manager review and may not be posted with an invented or silently substituted time.
+
 **Why it matters:** Backdated sales, harvests, and adjustments can change later stock balances. A date alone cannot establish whether a sale occurred before or after a same-day harvest.
 
-**Still pending:** How should staff handle an event when its actual time cannot be established? Do not invent a timestamp or silently substitute the record-creation time.
+**Operational detail at go-live:** The manager-review and approval route must be assigned when permissions are provisioned.
 
-**Mandatory before SQL:** **Yes** for stock-posting behavior when the actual event time is unknown. The normal backdated-event rule is confirmed.
+**Mandatory before SQL:** Normal backdated-event behavior is confirmed. Unknown-time events may not bypass the manager-review requirement.
 
 ## Approval Status
 
 ### Decisions confirmed
 
-- Bu Tuti is the initial application user with the manager role.
-- Additional staff accounts are planned; the exact staff roles and permissions remain pending.
+- Bu Tuti and Pak Dedi have separate application accounts.
+- Bu Tuti is the initial application user with the manager role; Pak Dedi has limited named permissions, not general-manager access.
+- Additional staff accounts are planned; exact roles and permissions await formal approval.
 - Invitation/trusted account creation only; public sign-up is disabled.
 - Actual farmer payments, including partial payments, must be tracked.
 - Physically count opening stock at go-live; the prototype's 45 kg is not real stock.
 - Use the opening count only for the operational ledger; keep historical transactions separately.
-- Harvest prices are recorded per harvest; future default-price changes require both Bu Tuti and Pak Dedi and do not alter historical prices.
-- Harvest corrections are allowed before payment allocation; corrections after partial payment use separate financial adjustments.
+- Historical transactions are permitted with backdated event dates and times; unknown actual times require manager review.
+- Harvest prices are recorded per harvest and individual harvests may use different prices.
+- The starting default harvest price is Rp35,000/kg.
+- Future default-price changes require both Bu Tuti and Pak Dedi and do not alter historical prices.
+- Bu Tuti alone may correct unpaid harvest records before allocation; paid harvest corrections use separate financial adjustments.
 - Farmer payment methods are cash, bank transfer, and e-wallet; payment allocation is automatic FIFO.
 - Bu Tuti alone approves farmer-payment reversals; allowed reversal types are funds returned and record correction.
 - Initial sales are strawberries measured in kilograms.
-- Each sale requires buyer name and phone; sale payment methods are cash and bank transfer; credit sales require Bu Tuti's approval.
+- Each sale requires buyer name and phone; sale payment methods are cash and bank transfer.
+- Credit sales require Bu Tuti's approval, support installment payments, and settle in cash or bank transfer only.
+- Zero-price sales are permitted only with a mandatory reason.
 - Payroll is monthly.
 - Payroll uses a fixed monthly salary and one full payment per month; partial salary payments and advances are not part of the approved workflow.
-- Final salary is automatically prorated when an employee leaves.
+- Final salary is automatically prorated by calendar days when an employee leaves.
+- Payroll corrections are separate positive or negative adjustments.
+- Bu Tuti or Pak Dedi may individually authorize payroll corrections; salary changes are controlled by Bu Tuti.
+- There is no separate salary-deduction feature in the first release.
 - Zero-price harvests and sales are allowed with a mandatory reason.
 - Weight precision is 0.01 kg; duplicate farmer phone numbers are allowed with a warning.
 - Farmers and employees are archived, preserving transaction history.
@@ -183,16 +214,15 @@ Do not add tenant IDs for the MVP. Multi-business support later will require a d
 - Bu Tuti confirms the actual handoff date and time when strawberries physically leave usable stock.
 - Bu Tuti or Pak Dedi may each authorize a payroll correction; both are not required. Correction records must retain the original payroll reference, original amount, corrected amount, mandatory reason, authorizing user, correction timestamp, and audit history.
 
-### Decisions still pending
+### Decisions awaiting formal approval or unresolved
 
-- Additional staff roles and permissions, including how named capabilities are granted.
-- Actual opening-stock quantity and count timestamp; these are recorded during the go-live physical count.
-- Confirm whether the proposed Rp35.000/kg starting default should be used; until confirmed, require each harvest price explicitly.
-- Harvest-price correction permissions before allocation; balance/credit treatment and approval for post-payment financial adjustments.
-- Exact partial sales settlement and credit-receivable workflow, including zero-price sale settlement classification.
-- Calendar-day versus working-day calculation for prorated final salary.
-- Payroll correction amount basis and effect on already-paid payroll; salary source/effective dates and any deduction rules.
-- Handling backdated stock events when the actual event time is unknown.
+- **Awaiting formal business approval:** Additional staff roles and permissions, including exact named capabilities.
+- **Awaiting formal business approval:** Authorization and balance/overpayment treatment for post-payment harvest financial adjustments.
+- **Awaiting formal business approval:** Exact credit installment timing, allocation, settlement-ledger structure, and reporting.
+- **Awaiting formal business approval:** Effect of payroll corrections on already-paid payroll and the salary-source/effective-date mechanism.
+- **Unresolved:** Rules for attendance, salary deductions, and other payroll components are out of scope; no such feature is approved for the first release.
+- **Operational detail at go-live:** Actual opening-stock quantity and count timestamp.
+- **Operational detail at go-live:** Assignment of the manager-review route for events whose actual timestamp is unknown.
 
 ### Technical validation items
 
@@ -229,4 +259,16 @@ Do not add tenant IDs for the MVP. Multi-business support later will require a d
 
 Stage B and Stage C tests are not prerequisites for writing SQL. Unresolved mandatory business decisions and critical design defects block SQL implementation. Stage B must pass before production readiness; Stage C must pass before deployment.
 
-**Database readiness: Not ready for SQL implementation.** Stage A is incomplete because mandatory business decisions and design reviews remain unresolved.
+**Historical readiness conclusion:** At the time this checklist was prepared, the project was not ready for SQL implementation. Migrations have since been created and applied locally; unresolved decisions below remain restrictions for their corresponding workflows, not a statement that SQL does not exist.
+
+**Mandatory blockers**
+- The exact post-payment harvest adjustment rules and overpayment handling remain awaiting formal approval.
+- The credit-installment settlement workflow remains awaiting formal approval, including how settlements are recorded and reported.
+- The salary-source/effective-date mechanism and already-paid payroll correction effect remain awaiting formal approval.
+- Additional staff role and permission mapping remains pending. The RLS and privileged-function design must still be reviewed as a complete technical specification.
+
+**Operational go-live blockers**
+- The physical opening-stock quantity and count timestamp are not available until go-live.
+- The manager-review route for events with unknown actual times must be assigned operationally.
+
+**Current interpretation:** Do not treat this historical conclusion as current implementation status. The migrations exist; unresolved business decisions must continue to block only the affected workflows until formally resolved.

@@ -101,7 +101,11 @@ globalThis.tailwind.config = {
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="../../assets/vendor/supabase.js"></script>
+  <script src="../../assets/supabase-client.js"></script>
+
   <script src="../../assets/stock-ledger.js"></script>
+  <script src="../../assets/data-utils.js"></script>
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
@@ -110,106 +114,9 @@ globalThis.tailwind.config = {
     [hidden] { display: none !important; }
     dialog::backdrop { background: rgba(41, 41, 41, 0.45); }
   </style>
+  <link rel="stylesheet" href="../../assets/app-shell.css">
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
-
-    <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface-card border-r border-outline min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="h-18 px-gutter-lg flex items-center gap-gutter-sm border-b border-outline">
-        <span class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">nutrition</span>
-        </span>
-        <div class="min-w-0">
-          <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-tight">Dedy Strobery</p>
-          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Manager</p>
-        </div>
-      </div>
-
-      <nav aria-label="Navigasi utama" class="flex-1 p-gutter-md flex flex-col gap-gutter-xs">
-        <a href="../dashboard/index.html" aria-current="page" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
-          <span data-design-text-token="label-lg">Beranda</span>
-        </a>
-        <a href="../farmers/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
-          <span data-design-text-token="label-lg">Petani</span>
-        </a>
-        <a href="../harvest/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">agriculture</span>
-          <span data-design-text-token="label-lg">Panen</span>
-        </a>
-
-        <div class="my-gutter-sm border-t border-outline"></div>
-        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted px-gutter-md py-gutter-xs">
-          Modul Berikutnya
-        </p>
-
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Stok</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Penjualan</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Gaji</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-        <span aria-disabled="true" class="flex items-center justify-between gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted/70 cursor-not-allowed">
-          <span class="flex items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md">Laporan</span>
-          </span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-subtle text-on-surface-muted px-gutter-sm py-0.5 rounded-sm">Segera</span>
-        </span>
-      </nav>
-
-      <div class="p-gutter-md border-t border-outline">
-        <a href="../login/index.html" class="flex items-center gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-          <span data-design-text-token="label-md">Keluar</span>
-        </a>
-      </div>
-    </aside>
-
-    <!-- Main Column -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header -->
-      <header class="bg-surface-card border-b border-outline h-18 px-gutter-md sm:px-gutter-xl flex items-center justify-between gap-gutter-md sticky top-0 z-20">
-        <div class="flex items-center gap-gutter-sm">
-          <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" class="lg:hidden w-11 h-11 rounded-DEFAULT text-on-surface hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
-          </button>
-          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
-            Beranda
-          </h1>
-        </div>
-
-        <div class="flex items-center gap-gutter-sm">
-          <div class="text-right hidden sm:block">
-            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Bu Tuti</p>
-            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pengelola Operasional</p>
-          </div>
-          <div class="flex items-center gap-gutter-xs sm:gap-0 bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs sm:p-0 sm:w-10 sm:h-10 rounded-full justify-center font-label text-label-md">
-            <span data-design-text-token="label-md">BT</span>
-            <span data-design-text-token="label-md" class="sm:hidden">Bu Tuti</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Main Content -->
-      <main class="flex-1 p-gutter-md sm:p-gutter-xl pb-24 lg:pb-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+<body data-dsm-page="dashboard" data-dsm-active-page="dashboard" data-dsm-title="Beranda" class="dsm-app-body"><main class="dsm-page-content">
 
         <!-- Stock Warning Component (shown when stock < 20 kg) -->
         <div id="stock-warning-banner" role="alert" hidden data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-warning-container text-on-warning-container border border-warning/30">
@@ -242,19 +149,19 @@ globalThis.tailwind.config = {
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
               <span data-design-text-token="label-lg" class="font-label text-label-lg">Catat Panen</span>
             </a>
-            <button id="open-sale-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
+            <a id="open-sale-btn" href="../sales/index.html" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
               <span data-design-text-token="label-lg" class="font-label text-label-lg">Konfirmasi Penjualan</span>
-            </button>
-            <button id="open-adjustment-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
+            </a>
+            <a id="open-adjustment-btn" href="../stock/index.html" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg py-gutter-sm bg-surface-card hover:bg-surface-subtle text-on-surface border border-outline-strong rounded-DEFAULT transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
               <span data-design-text-token="label-lg" class="font-label text-label-lg">Penyesuaian Stok</span>
-            </button>
+            </a>
           </div>
         </section>
 
         <!-- 4 Summary Cards -->
-        <section aria-label="Ringkasan metrik utama" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+        <section aria-label="Ringkasan metrik utama" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter-md items-stretch">
           <!-- Card 1: Stok Stroberi -->
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
             <header class="flex items-center justify-between gap-gutter-sm">
@@ -312,6 +219,18 @@ globalThis.tailwind.config = {
               <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Masuk dan keluar tercatat</p>
             </div>
           </article>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Kewajiban Petani Tersisa</h3>
+              <span class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              </span>
+            </header>
+            <div>
+              <p id="metric-kewajiban-petani" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Memuat…</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-gutter-xs">Belum dibayar atau dibayar sebagian</p>
+            </div>
+          </article>
         </section>
 
         <div id="prototype-data-note" role="status" class="flex items-start gap-gutter-md p-gutter-md rounded-lg border border-outline bg-surface-subtle text-on-surface-muted">
@@ -339,10 +258,10 @@ globalThis.tailwind.config = {
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-surface-subtle border-b border-outline">
-                  <th scope="col" class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface-muted">Tanggal/Waktu</span></th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface-muted">Jenis</span></th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-md text-on-surface-muted">Jumlah</span></th>
-                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-md text-on-surface-muted">Saldo</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface-muted">Tanggal &amp; Waktu</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md text-on-surface-muted">Jenis Transaksi</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-md text-on-surface-muted">Perubahan Stok (kg)</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-md text-on-surface-muted">Sisa Stok (kg)</span></th>
                 </tr>
               </thead>
               <tbody id="stock-transaction-tbody" class="divide-y divide-outline"></tbody>
@@ -388,112 +307,11 @@ globalThis.tailwind.config = {
           <!-- Mobile Card List -->
           <div id="recent-harvest-mobile" class="md:hidden flex flex-col gap-gutter-sm"></div>
         </section>
-      </main>
-    </div>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav aria-label="Navigasi cepat mobile" class="lg:hidden fixed bottom-0 inset-x-0 bg-surface-card border-t border-outline z-30 grid grid-cols-3">
-      <a href="../dashboard/index.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-primary gap-1">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm">Beranda</span>
-      </a>
-      <a href="../farmers/index.html" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-on-surface-muted gap-1">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group</span>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm">Petani</span>
-      </a>
-      <a href="../harvest/index.html" class="flex flex-col items-center justify-center py-gutter-sm min-h-14 text-on-surface-muted gap-1">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">agriculture</span>
-        <span data-design-text-token="label-sm" class="font-label text-label-sm">Panen</span>
-      </a>
-    </nav>
-  </div>
-
-  <!-- Mobile Navigation Drawer -->
-  <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="w-72 max-w-[85vw] min-h-[1024px] m-0 mr-auto bg-surface-card text-on-surface border-r border-outline p-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <header class="h-18 px-gutter-lg flex items-center justify-between border-b border-outline">
-      <h2 id="mobile-drawer-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Dedy Strobery</h2>
-      <button id="close-drawer-btn" type="button" aria-label="Tutup menu" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle flex items-center justify-center cursor-pointer">
-        <span class="material-symbols-outlined text-[20px]">close</span>
-      </button>
-    </header>
-    <nav class="p-gutter-md flex flex-col gap-gutter-xs">
-      <a href="../dashboard/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT bg-primary-container text-on-primary-container font-label text-label-lg">
-        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">home</span>
-        <span>Beranda</span>
-      </a>
-      <a href="../farmers/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-lg">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
-        <span>Petani</span>
-      </a>
-      <a href="../harvest/index.html" class="flex items-center gap-gutter-sm min-h-12 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-lg">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">agriculture</span>
-        <span>Panen</span>
-      </a>
-      <div class="my-gutter-sm border-t border-outline"></div>
-      <span class="flex items-center justify-between min-h-11 px-gutter-md text-on-surface-muted/70">
-        <span>Stok</span><span class="text-label-sm bg-surface-subtle px-gutter-sm py-0.5 rounded-sm">Segera</span>
-      </span>
-      <span class="flex items-center justify-between min-h-11 px-gutter-md text-on-surface-muted/70">
-        <span>Penjualan</span><span class="text-label-sm bg-surface-subtle px-gutter-sm py-0.5 rounded-sm">Segera</span>
-      </span>
-      <span class="flex items-center justify-between min-h-11 px-gutter-md text-on-surface-muted/70">
-        <span>Gaji</span><span class="text-label-sm bg-surface-subtle px-gutter-sm py-0.5 rounded-sm">Segera</span>
-      </span>
-      <span class="flex items-center justify-between min-h-11 px-gutter-md text-on-surface-muted/70">
-        <span>Laporan</span><span class="text-label-sm bg-surface-subtle px-gutter-sm py-0.5 rounded-sm">Segera</span>
-      </span>
-      <div class="my-gutter-sm border-t border-outline"></div>
-      <a href="../login/index.html" class="flex items-center gap-gutter-sm min-h-11 px-gutter-md rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle font-label text-label-md">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-        <span>Keluar</span>
-      </a>
-    </nav>
-  </dialog>
-
-  <dialog id="sale-dialog" aria-labelledby="sale-dialog-title" class="w-[calc(100%-2rem)] max-w-lg rounded-lg bg-surface-card text-on-surface border border-outline p-0">
-    <form id="sale-form" class="p-gutter-lg flex flex-col gap-gutter-md">
-      <header class="flex items-center justify-between gap-gutter-sm">
-        <h2 id="sale-dialog-title" class="font-headline text-headline-sm">Konfirmasi Serah Terima Penjualan</h2>
-        <button id="close-sale-btn" type="button" aria-label="Tutup" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle">×</button>
-      </header>
-      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Jumlah penjualan (kg)
-        <input id="sale-quantity-input" type="number" min="0.01" step="0.01" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
-      </label>
-      <label class="flex items-start gap-gutter-sm font-body text-body-md">
-        <input id="sale-confirm-input" type="checkbox" required class="mt-1 rounded border-outline-strong">
-        <span>Serah terima fisik telah terjadi dan dikonfirmasi oleh Bu Tuti.</span>
-      </label>
-      <p id="sale-error" role="alert" hidden class="p-gutter-sm rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm"></p>
-      <button type="submit" class="min-h-12 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg">Kurangi Stok</button>
-    </form>
-  </dialog>
-
-  <dialog id="adjustment-dialog" aria-labelledby="adjustment-dialog-title" class="w-[calc(100%-2rem)] max-w-lg rounded-lg bg-surface-card text-on-surface border border-outline p-0">
-    <form id="adjustment-form" class="p-gutter-lg flex flex-col gap-gutter-md">
-      <header class="flex items-center justify-between gap-gutter-sm">
-        <h2 id="adjustment-dialog-title" class="font-headline text-headline-sm">Penyesuaian Stok</h2>
-        <button id="close-adjustment-btn" type="button" aria-label="Tutup" class="w-10 h-10 rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle">×</button>
-      </header>
-      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Arah
-        <select id="adjustment-direction-input" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
-          <option value="in">Penambahan stok</option>
-          <option value="out">Pengurangan stok</option>
-        </select>
-      </label>
-      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Jumlah (kg)
-        <input id="adjustment-quantity-input" type="number" min="0.01" step="0.01" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
-      </label>
-      <label class="flex flex-col gap-gutter-xs font-label text-label-md">Alasan wajib
-        <input id="adjustment-reason-input" type="text" maxlength="200" required class="min-h-12 rounded-DEFAULT border-outline-strong bg-surface-card px-gutter-md">
-      </label>
-      <p id="adjustment-error" role="alert" hidden class="p-gutter-sm rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm"></p>
-      <button type="submit" class="min-h-12 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg">Simpan Penyesuaian</button>
-    </form>
-  </dialog>
-
-  <script>
-    /* global DedyStockLedger */
+      </main><script src="../../assets/app-shell.js"></script>
+<script>
+    /* global DedyStockLedger, DedySupabase */
     (function () {
+      DedySupabase.requireSession('../login/index.html');
       const mobileDrawer = document.getElementById('mobile-drawer');
       document.getElementById('mobile-menu-btn').addEventListener('click', function () {
         mobileDrawer.showModal();
@@ -516,6 +334,7 @@ globalThis.tailwind.config = {
       function typeLabel(type) {
         if (type === 'harvest') return 'Panen';
         if (type === 'sale') return 'Penjualan';
+        if (type === 'opening_balance') return 'Stok pembuka';
         if (type === 'adjustment_in') return 'Penyesuaian masuk';
         if (type === 'adjustment_out') return 'Penyesuaian keluar';
         return 'Mutasi';
@@ -530,16 +349,42 @@ globalThis.tailwind.config = {
           year: 'numeric'
         }).format(new Date());
 
-      function renderRecentHarvests() {
-        const harvests = (() => {
-          try {
-            const saved = JSON.parse(localStorage.getItem('dedy_harvests') || '[]');
-            return Array.isArray(saved) ? saved : [];
-          } catch (error) {
-            console.warn('Unable to read saved harvest data.', error);
-            return [];
+      async function renderRecentHarvests() {
+        let harvests = [];
+        try {
+          const result = await DedySupabase.client
+            .from('harvests')
+            .select('id,harvest_date,weight_kg,price_per_kg_idr,status,farmer_id')
+            .eq('status', 'recorded')
+            .order('harvest_date', { ascending: false })
+            .limit(6);
+          if (result.error) throw result.error;
+          const farmerIds = (result.data || []).map(function (row) { return row.farmer_id; });
+          let farmerMap = new Map();
+          if (farmerIds.length) {
+            const farmers = await DedySupabase.client
+              .from('farmers')
+              .select('id,name')
+              .in('id', farmerIds);
+            if (!farmers.error) {
+              farmerMap = new Map((farmers.data || []).map(function (row) {
+                return [row.id, row.name];
+              }));
+            }
           }
-        })();
+          harvests = (result.data || []).map(function (row) {
+            const weight = Number(row.weight_kg || 0);
+            const price = Number(row.price_per_kg_idr || 0);
+            return {
+              farmer: farmerMap.get(row.farmer_id) || '-',
+              date: row.harvest_date,
+              weight: weight,
+              total: Math.round(weight * price)
+            };
+          });
+        } catch (error) {
+          console.warn('Unable to read server harvest data.', error);
+        }
         const tbody = document.getElementById('recent-harvest-tbody');
         const mobileList = document.getElementById('recent-harvest-mobile');
         tbody.textContent = '';
@@ -579,25 +424,101 @@ globalThis.tailwind.config = {
         });
       }
 
-      function renderStockDashboard() {
+      async function renderStockDashboard() {
         loadingLabel.textContent = 'Memuat data…';
         errorState.hidden = true;
         try {
-          const snapshot = DedyStockLedger.getSnapshot();
-          const ledger = snapshot.ledger.slice().reverse();
-          stockEl.textContent = DedyStockLedger.formatKg(snapshot.currentStock);
-          document.getElementById('metric-panen').textContent = DedyStockLedger.formatKg(snapshot.totalHarvested);
-          document.getElementById('metric-terjual').textContent = DedyStockLedger.formatKg(snapshot.totalSold);
-          document.getElementById('metric-penyesuaian').textContent = DedyStockLedger.formatKg(snapshot.totalAdjustments);
+          await DedySupabase.requireSession('../login/index.html');
+          const today = window.DedyDataUtils.businessDateJakarta(new Date());
+          const [stockResult, harvestResult, saleResult, adjustmentResult, farmerBalanceResult] = await Promise.all([
+            DedySupabase.client.rpc('stock_as_of', { p_business_date: today }),
+            window.DedyDataUtils.fetchAll(DedySupabase.client.from('harvests').select('id,harvest_date,weight_kg,status,stock_effective_at,stock_event_order').eq('status', 'recorded')),
+            window.DedyDataUtils.fetchAll(DedySupabase.client.from('sales').select('id,sale_date,quantity_kg,status,stock_effective_at,stock_event_order').eq('status', 'completed')),
+            window.DedyDataUtils.fetchAll(DedySupabase.client.from('inventory_adjustments').select('id,direction,quantity_kg,status,reason,notes,stock_effective_at,stock_event_order').eq('status', 'posted')),
+            window.DedyDataUtils.fetchAll(DedySupabase.client.from('harvest_balances_with_outstanding').select('outstanding_idr'))
+          ]);
+          if (stockResult.error) throw stockResult.error;
 
-          if (snapshot.currentStock < 20) {
-            warningKgEl.textContent = DedyStockLedger.formatKg(snapshot.currentStock);
+          const totalHarvested = harvestResult.data.reduce(function (sum, row) {
+            return sum + Number(row.weight_kg || 0);
+          }, 0);
+          const totalSold = saleResult.data.reduce(function (sum, row) {
+            return sum + Number(row.quantity_kg || 0);
+          }, 0);
+          const totalAdjustments = adjustmentResult.data.filter(function (row) {
+            return row.reason !== 'opening_balance';
+          }).reduce(function (sum, row) {
+            return sum + (row.direction === 'in' ? Number(row.quantity_kg || 0) : -Number(row.quantity_kg || 0));
+          }, 0);
+          const totalFarmerOutstanding = farmerBalanceResult.data.reduce(function (sum, row) {
+            return sum + Number(row.outstanding_idr || 0);
+          }, 0);
+          const currentStock = stockResult.data;
+          const ledger = [];
+
+          harvestResult.data.forEach(function (row) {
+            ledger.push({
+              type: 'harvest',
+              quantity: Number(row.weight_kg || 0),
+              delta: Number(row.weight_kg || 0),
+              effectiveAt: row.stock_effective_at,
+              stockEventOrder: row.stock_event_order,
+              reason: 'Hasil panen',
+              resultingBalance: null
+            });
+          });
+          saleResult.data.forEach(function (row) {
+            ledger.push({
+              type: 'sale',
+              quantity: Number(row.quantity_kg || 0),
+              delta: -Number(row.quantity_kg || 0),
+              effectiveAt: row.stock_effective_at,
+              stockEventOrder: row.stock_event_order,
+              reason: 'Serah terima penjualan',
+              resultingBalance: null
+            });
+          });
+          adjustmentResult.data.forEach(function (row) {
+            const delta = row.direction === 'in' ? Number(row.quantity_kg || 0) : -Number(row.quantity_kg || 0);
+            ledger.push({
+              type: row.reason === 'opening_balance' ? 'opening_balance' : delta >= 0 ? 'adjustment_in' : 'adjustment_out',
+              quantity: Math.abs(delta),
+              delta: delta,
+              effectiveAt: row.stock_effective_at,
+              stockEventOrder: row.stock_event_order,
+              reason: row.notes || row.reason,
+              resultingBalance: null
+            });
+          });
+          ledger.sort(function (a, b) {
+            return window.DedyDataUtils.compareStockEvents(a, b);
+          });
+          let running = 0;
+          ledger.forEach(function (row) {
+            running += row.delta;
+            row.resultingBalance = running;
+          });
+          ledger.reverse();
+
+          stockEl.textContent = currentStock == null
+            ? 'Belum ada pembuka'
+            : DedyStockLedger.formatKg(currentStock);
+          document.getElementById('metric-panen').textContent = DedyStockLedger.formatKg(totalHarvested);
+          document.getElementById('metric-terjual').textContent = DedyStockLedger.formatKg(totalSold);
+          document.getElementById('metric-penyesuaian').textContent = DedyStockLedger.formatKg(totalAdjustments);
+          document.getElementById('metric-kewajiban-petani').textContent =
+            DedyStockLedger.formatRupiah(totalFarmerOutstanding);
+
+          if (currentStock != null && currentStock < 20) {
+            warningKgEl.textContent = DedyStockLedger.formatKg(currentStock);
             warningBanner.hidden = false;
             stockStatusEl.textContent = 'Stok menipis';
             stockStatusEl.className = 'font-body text-body-sm text-warning font-medium';
           } else {
             warningBanner.hidden = true;
-            stockStatusEl.textContent = snapshot.currentStock === 0 ? 'Belum ada stok tercatat' : 'Stok aman';
+            stockStatusEl.textContent = currentStock == null
+              ? 'Belum ada stok pembuka'
+              : currentStock === 0 ? 'Belum ada stok tercatat' : 'Stok aman';
             stockStatusEl.className = 'font-body text-body-sm text-secondary font-medium';
           }
 
@@ -633,12 +554,15 @@ globalThis.tailwind.config = {
               card.innerHTML =
                 '<div><p class="font-label text-label-lg text-on-surface"></p><p class="font-body text-body-sm text-on-surface-muted"></p><p class="font-body text-body-sm text-on-surface-muted"></p></div>' +
                 '<div class="text-right tabular-nums"><p class="font-label text-label-lg"></p><p class="font-body text-body-sm text-on-surface-muted"></p></div>';
-              card.children[0].children[0].textContent = typeLabel(item.type);
-              card.children[0].children[1].textContent = DedyStockLedger.toJakartaDateTime(item.effectiveAt);
+              card.children[0].children[0].textContent = 'Jenis Transaksi: ' + typeLabel(item.type);
+              card.children[0].children[1].textContent =
+                'Tanggal & Waktu: ' + DedyStockLedger.toJakartaDateTime(item.effectiveAt);
               card.children[0].children[2].textContent = item.reason || '-';
-              card.children[1].children[0].textContent = (item.delta >= 0 ? '+' : '') + DedyStockLedger.formatKg(item.delta);
+              card.children[1].children[0].textContent = 'Perubahan Stok (kg): ' +
+                (item.delta >= 0 ? '+' : '') + DedyStockLedger.formatKg(item.delta);
               card.children[1].children[0].className = 'font-label text-label-lg ' + (item.delta >= 0 ? 'text-secondary' : 'text-primary');
-              card.children[1].children[1].textContent = 'Saldo ' + DedyStockLedger.formatKg(item.resultingBalance);
+              card.children[1].children[1].textContent = 'Sisa Stok (kg): ' +
+                DedyStockLedger.formatKg(item.resultingBalance);
               transactionMobile.appendChild(card);
             });
           }
@@ -651,55 +575,6 @@ globalThis.tailwind.config = {
           errorState.hidden = false;
         }
       }
-
-      const saleDialog = document.getElementById('sale-dialog');
-      const adjustmentDialog = document.getElementById('adjustment-dialog');
-      document.getElementById('open-sale-btn').addEventListener('click', function () { saleDialog.showModal(); });
-      document.getElementById('close-sale-btn').addEventListener('click', function () { saleDialog.close(); });
-      document.getElementById('open-adjustment-btn').addEventListener('click', function () { adjustmentDialog.showModal(); });
-      document.getElementById('close-adjustment-btn').addEventListener('click', function () { adjustmentDialog.close(); });
-
-      document.getElementById('sale-form').addEventListener('submit', function (event) {
-        event.preventDefault();
-        const errorEl = document.getElementById('sale-error');
-        errorEl.hidden = true;
-        try {
-          if (!document.getElementById('sale-confirm-input').checked) {
-            throw new Error('Konfirmasi serah terima Bu Tuti wajib dipilih.');
-          }
-          DedyStockLedger.recordSale({
-            quantity: Number(document.getElementById('sale-quantity-input').value),
-            confirmedBy: 'Bu Tuti',
-            effectiveAt: new Date().toISOString()
-          });
-          saleDialog.close();
-          event.target.reset();
-          renderStockDashboard();
-        } catch (error) {
-          errorEl.textContent = error.message;
-          errorEl.hidden = false;
-        }
-      });
-
-      document.getElementById('adjustment-form').addEventListener('submit', function (event) {
-        event.preventDefault();
-        const errorEl = document.getElementById('adjustment-error');
-        errorEl.hidden = true;
-        try {
-          DedyStockLedger.recordAdjustment({
-            direction: document.getElementById('adjustment-direction-input').value,
-            quantity: Number(document.getElementById('adjustment-quantity-input').value),
-            reason: document.getElementById('adjustment-reason-input').value,
-            effectiveAt: new Date().toISOString()
-          });
-          adjustmentDialog.close();
-          event.target.reset();
-          renderStockDashboard();
-        } catch (error) {
-          errorEl.textContent = error.message;
-          errorEl.hidden = false;
-        }
-      });
 
       window.addEventListener(DedyStockLedger.UPDATE_EVENT, renderStockDashboard);
       window.addEventListener('storage', function (event) {
