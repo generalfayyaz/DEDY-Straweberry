@@ -38,7 +38,10 @@ as $$
   select exists (
     select 1
     from public.user_profiles p
-    where p.user_id = auth.uid()
+    where p.user_id = coalesce(
+  nullif(current_setting('request.jwt.claim.sub', true), '')::uuid,
+  (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
+)
       and p.is_active = true
       and private.profile_has_general_manager_access(p.role, p.is_pak_dedi)
   );
