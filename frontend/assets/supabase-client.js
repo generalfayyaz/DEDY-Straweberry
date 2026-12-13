@@ -2,9 +2,17 @@
   const api = factory(root);
   root.DedySupabase = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
-  const SUPABASE_URL = 'http://127.0.0.1:54321';
-  const SUPABASE_PUBLISHABLE_KEY =
-    'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
+  const IS_LOCAL =
+  root.location &&
+  ['localhost', '127.0.0.1'].includes(root.location.hostname);
+
+const SUPABASE_URL = IS_LOCAL
+  ? 'http://127.0.0.1:54321'
+  : 'https://ensmxldvykpydbkocwcv.supabase.co';
+
+const SUPABASE_PUBLISHABLE_KEY = IS_LOCAL
+  ? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH'
+  : 'sb_publishable_TMCGJugqkfbtzWDihrNk4g_eZBPJNTN';
 
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-dsm-auth-loading', 'true');
